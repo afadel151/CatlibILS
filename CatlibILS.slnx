@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/CatlibILS.Persistence/CatlibILS.Persistence.csproj" />
+    <Project Path="src/BuildingBlocks/CatlibILS.Platform/CatlibILS.Platform.csproj" />
+    <Project Path="src/BuildingBlocks/CatlibILS.ServiceDefaults/CatlibILS.ServiceDefaults.csproj" />
+    <Project Path="src/BuildingBlocks/CatlibILS.SharedKernel/CatlibILS.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/CatlibILS.Api/CatlibILS.Api.csproj" />
+    <Project Path="src/Hosts/CatlibILS.Worker/CatlibILS.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Acquisition/Acquisition.csproj" />
+    <Project Path="src/Modules/Administration/Administration.csproj" />
+    <Project Path="src/Modules/Assistant/Assistant.csproj" />
+    <Project Path="src/Modules/Catalog/Catalog.csproj" />
+    <Project Path="src/Modules/Circulation/Circulation.csproj" />
+  </Folder>
+  <Folder Name="/src/Tools/">
+    <Project Path="src/Tools/CatlibILS.Migrator/CatlibILS.Migrator.csproj" />
+  </Folder>
+</Solution>

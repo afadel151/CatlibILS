@@ -1,0 +1,6 @@
+@CatlibILS.Api_HostAddress = http://localhost:5298
+
+GET {{CatlibILS.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
