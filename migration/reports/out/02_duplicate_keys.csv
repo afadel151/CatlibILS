@@ -1,0 +1,6 @@
+issue_code,source_table,source_key,description,recommended_action,librarian_guidance
+DUP_COPIE_HIST_PENALITE,copie_histo_penalite_adherent,E-122|2023-03-20,Duplicate historical penalty already present in HISTORIQUE_PENALITE_ADHERENT,DELETE,Deduplicated across HISTORIQUE_PENALITE_ADHERENT and COPIE_HISTO_PENALITE_ADHERENT
+DUP_HIST_PRET_EXACT,historique_pret,E-205|TH-2025-01/1|2024-04-01 10:00:00,Exact duplicate closed-loan row (2 copies of same loan),DELETE,Deduplicated to 1 loan row during migration
+DUP_NEWACQUIS_NOTICE,newacquis,101,Notice 101 appears 2 times in PK-less NEWACQUIS,DELETE,Deduplicated to 1 list item in new_acquisitions
+DUP_NOTICE_COTE,notice,DUP-100,"COTE DUP-100 is shared by 2 notices (IDs: 105, 106)",ARCHIVE_LEGACY,Lowest ID_NOTICE keeps COTE; duplicate notices get COTE=NULL (and copies on ambiguous COTE are quarantined until re-labeled)
+DUP_OPEN_LOAN_SAME_COPY,pret,INF-002/1,"Copy INF-002/1 has 2 simultaneous open loans in PRET (adherents: P-010@2026-12-01, E-310@2026-12-03)",REPAIR,Most recent open loan kept active; older conflicting PRET row quarantined in legacy.quarantine_archive for desk check

@@ -1,0 +1,9 @@
+issue_code,source_table,source_key,raw_value,resolution,recommended_action
+INVERTED_LOAN_DATES,historique_pret,P-010|INF-001/2|2024-05-10 10:00:00,date_pret=2024-05-10 > date_retour=2024-05-01,Violates returned_at >= loaned_at; archived in legacy.quarantine_archive for librarian date correction,ARCHIVE_LEGACY
+NON_MIDNIGHT_HOLIDAY,jours_feries,2026-11-01 14:30:00,2026-11-01 14:30:00,Truncated to calendar date in ils.holiday,REPAIR
+UNPARSEABLE_EDITION_DATE,notice_edition,102|3|3,20/99/??,Raw string kept in pub_date_raw; pub_year set to NULL,REPAIR
+UNPARSEABLE_FIRST_PUB_DATE,notice,103,s.d. (circa ?),Raw string kept in first_pub_date_raw; first_pub_year set to NULL,REPAIR
+UNPARSEABLE_ORDER_TOTAL,commande,CMD-2025-02,N/A - don,Order migrated with total_amount = NULL; raw text logged in quarantine_archive,REPAIR
+UNPARSEABLE_THESIS_YEAR,notice_dip_dis_etab,104,202X,Raw string kept in defense_year_raw; defense_year set to NULL,REPAIR
+UNPARSEABLE_UNIT_PRICE,aquisition,CMD-2025-01|INF-002/1,3200 DA,Order line migrated with unit_price = NULL; raw text logged in quarantine_archive,REPAIR
+UNPARSEABLE_UNIT_PRICE,aquisition,CMD-2025-02|TH-2025-01/1,gratuit,Order line migrated with unit_price = NULL; raw text logged in quarantine_archive,REPAIR

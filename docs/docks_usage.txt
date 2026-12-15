@@ -1,0 +1,15 @@
+AGENTS.md              # rules, <100 lines, always loaded
+docs/
+  brief.md             # goals, constraints, stack (you write, stable)
+  architecture.md      # current truth only, rewritten, not appended
+  decisions/ADR-001-*.md   # one per decision, immutable
+  brainstorm/*.md      # disposable, dated, NOT read by default
+  tasks/current.md     # the one task in progress
+  progress.md          # rolling, max ~30 lines, older entries compacted
+
+Workflow, with a hard gate between each phase:
+
+Brainstorm: the agent writes only to brainstorm/, writes no code, and ends with 2-3 options with trade-offs. human choose.
+Architect: human choice becomes an ADR (context, decision, rejected alternatives, consequences), and the agent updates architecture.md to match.
+Implement: the agent reads only current.md, the relevant ADRs and architecture.md.
+Close the session: the agent adds ≤10 lines to progress.md (changed, why, broken, next), then compacts old entries.

@@ -1,0 +1,3 @@
+issue_code,source_table,source_key,description,recommended_action
+DUAL_ADMIN_UTILISATEUR_ACCOUNT,admin+utilisateur,mataoui,"Account exists in both ADMIN (""mataoui"") and UTILISATEUR (""MATAOUI"", email=f.mataoui@school.dz): merged into 1 person with ADMIN + CIRCULATION roles",REPAIR
+INTRA_UTILISATEUR_CASE_COLLISION,utilisateur,biblio1,"Multiple UTILISATEUR rows collide on lower(compte)=""biblio1"": biblio1 <l.saidi@school.dz>, Biblio1 <dup.saidi@school.dz> (earliest created account kept; duplicates quarantined)",ARCHIVE_LEGACY

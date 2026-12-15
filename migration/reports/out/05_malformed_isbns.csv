@@ -1,0 +1,2 @@
+issue_code,source_table,source_key,raw_isbn,resolution,recommended_action
+MALFORMED_ISBN,notice,103,978-INVALID / 12345,Kept in notice.isbn_raw; notice.isbn13 set to NULL until cataloger enters valid ISBN-13,REPAIR

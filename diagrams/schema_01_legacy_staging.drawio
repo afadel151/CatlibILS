@@ -1,0 +1,235 @@
+<mxfile>
+  <diagram id="autolayout" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="group_0" value="4. Staged Acquisition" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d79b00;fontColor=#d79b00;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="6" y="5016" width="298" height="506" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_1" value="6. Staged Full-Text Terms (Archived Only, Not Migrated)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#b85450;fontColor=#b85450;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="6" y="3126" width="298" height="655" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_2" value="1. Migration Bookkeeping &amp; Quarantine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;fontColor=#6c8ebf;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="6" y="1346" width="638" height="542" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_3" value="5. Staged Catalog &amp; Bibliographic Links" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;fontColor=#9673a6;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="346" y="1896" width="303" height="4865" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_4" value="3. Staged Circulation &amp; Penalties" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d6b656;fontColor=#d6b656;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="686" y="6" width="352" height="1692" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_5" value="2. Staged People &amp; Auth (NO PASSWORDS)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;fontColor=#82b366;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="336" y="6776" width="324" height="1196" as="geometry"/>
+        </mxCell>
+        <mxCell id="extract_manifest" value="&lt;b&gt;legacy.extract_manifest&lt;/b&gt;&#xa;───────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; table_name: text&#xa;oracle_row_count: bigint&#xa;staged_row_count: bigint&#xa;extracted_at: timestamptz" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="254" width="250" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="librarian_decision" value="&lt;b&gt;legacy.librarian_decision&lt;/b&gt;&#xa;─────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; issue_code: text&#xa;&lt;b&gt;PK&lt;/b&gt; source_table: text&#xa;&lt;b&gt;PK&lt;/b&gt; source_key: text&#xa;action: text&#xa;repair_value: text&#xa;decided_by: text&#xa;decided_at: timestamptz&#xa;notes: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="24" width="250" height="189" as="geometry"/>
+        </mxCell>
+        <mxCell id="quarantine_archive" value="&lt;b&gt;legacy.quarantine_archive&lt;/b&gt;&#xa;─────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; issue_code: text&#xa;&lt;b&gt;PK&lt;/b&gt; source_table: text&#xa;&lt;b&gt;PK&lt;/b&gt; source_key: text&#xa;raw_payload: jsonb&#xa;recommended_action: text&#xa;applied_action: text&#xa;reason: text&#xa;recorded_at: timestamptz" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="364" y="24" width="250" height="189" as="geometry"/>
+        </mxCell>
+        <mxCell id="id_map" value="&lt;b&gt;legacy.id_map&lt;/b&gt;&#xa;──────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; domain: text&#xa;&lt;b&gt;PK&lt;/b&gt; source_key: text&#xa;target_id: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="414" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="adherent" value="&lt;b&gt;legacy.adherent&lt;/b&gt;&#xa;──────────────────────&#xa;id_adherent: text&#xa;nom: text&#xa;prenom: text&#xa;id_position: numeric&#xa;id_categorie: text&#xa;etat_adherent: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="34" y="24" width="250" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="&lt;b&gt;legacy.admin [NO PASSWORD]&lt;/b&gt;&#xa;──────────────────────────────&#xa;id_admin: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="34" y="214" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="aquisition" value="&lt;b&gt;legacy.aquisition&lt;/b&gt;&#xa;──────────────────────&#xa;num_commande: text&#xa;id_exemplaire: text&#xa;prix_unitaire: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="24" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="auteur" value="&lt;b&gt;legacy.auteur&lt;/b&gt;&#xa;──────────────────────&#xa;id_notice: bigint&#xa;id_mention_res: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="24" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="auteur_secondaire" value="&lt;b&gt;legacy.auteur_secondaire&lt;/b&gt;&#xa;────────────────────────────&#xa;id_notice: bigint&#xa;id_mention_res: bigint&#xa;id_fonction: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="154" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="categorie" value="&lt;b&gt;legacy.categorie&lt;/b&gt;&#xa;────────────────────────&#xa;id_categorie: text&#xa;libelle_categorie: text&#xa;nombre_document: numeric&#xa;duree_pret: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="34" y="324" width="250" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="collection" value="&lt;b&gt;legacy.collection&lt;/b&gt;&#xa;───────────────────────────&#xa;id_collection: bigint&#xa;titre_collection: text&#xa;sous_titre_collection: text&#xa;issn_collection: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="304" width="250" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="commande" value="&lt;b&gt;legacy.commande&lt;/b&gt;&#xa;─────────────────────────&#xa;num_commande: text&#xa;observation: text&#xa;date_reception: timestamp&#xa;montant_global: text&#xa;id_fournisseur: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="164" width="250" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="copie_histo_penalite_adherent" value="&lt;b&gt;legacy.copie_histo_penalite_adherent&lt;/b&gt;&#xa;────────────────────────────────────&#xa;id_adherent: text&#xa;date_penalite: timestamp&#xa;nombre_jours_penalite: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="24" y="24" width="304" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="co_auteur" value="&lt;b&gt;legacy.co_auteur&lt;/b&gt;&#xa;──────────────────────&#xa;id_notice: bigint&#xa;id_mention_res: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="464" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="diplome" value="&lt;b&gt;legacy.diplome&lt;/b&gt;&#xa;──────────────────────&#xa;id_diplome: bigint&#xa;diplome: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="584" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="discipline" value="&lt;b&gt;legacy.discipline&lt;/b&gt;&#xa;──────────────────────&#xa;id_discipline: bigint&#xa;discipline: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="714" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="editeur" value="&lt;b&gt;legacy.editeur&lt;/b&gt;&#xa;──────────────────────&#xa;id_editeur: bigint&#xa;editeur: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="844" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="etablissement" value="&lt;b&gt;legacy.etablissement&lt;/b&gt;&#xa;────────────────────────&#xa;id_etablissement: bigint&#xa;etablissement: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="964" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="etat_adherent" value="&lt;b&gt;legacy.etat_adherent&lt;/b&gt;&#xa;────────────────────────&#xa;id_etat: integer&#xa;desc_etat: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="34" y="484" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="etat_exemplaire" value="&lt;b&gt;legacy.etat_exemplaire&lt;/b&gt;&#xa;──────────────────────────&#xa;id_etat: numeric&#xa;libelle_etat: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="174" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="exemplaire" value="&lt;b&gt;legacy.exemplaire&lt;/b&gt;&#xa;──────────────────────&#xa;id_exemplaire: text&#xa;id_etat: numeric&#xa;cote: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="294" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="fonction" value="&lt;b&gt;legacy.fonction&lt;/b&gt;&#xa;──────────────────────&#xa;id_fonction: bigint&#xa;fonction: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="1094" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="fournisseur" value="&lt;b&gt;legacy.fournisseur&lt;/b&gt;&#xa;───────────────────────&#xa;id_fournisseur: numeric&#xa;raison_sociale: text&#xa;adresse: text&#xa;num_tel: text&#xa;mail: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="344" width="250" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="historique_auth" value="&lt;b&gt;legacy.historique_auth&lt;/b&gt;&#xa;──────────────────────────&#xa;id_admin: text&#xa;date_operation: timestamp&#xa;id_adherent: text&#xa;id_type_operation: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="34" y="614" width="250" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="historique_penalite_adherent" value="&lt;b&gt;legacy.historique_penalite_adherent&lt;/b&gt;&#xa;────────────────────────────────────&#xa;id_adherent: text&#xa;date_penalite: timestamp&#xa;nombre_jours_penalite: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="24" y="444" width="297" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="historique_pret" value="&lt;b&gt;legacy.historique_pret&lt;/b&gt;&#xa;──────────────────────────&#xa;id_adherent: text&#xa;id_exemplaire: text&#xa;date_pret: timestamp&#xa;date_retour: timestamp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="584" width="250" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="jours_feries" value="&lt;b&gt;legacy.jours_feries&lt;/b&gt;&#xa;──────────────────────────&#xa;date_jour_ferie: timestamp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="744" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="langue" value="&lt;b&gt;legacy.langue&lt;/b&gt;&#xa;──────────────────────&#xa;id_langue: text&#xa;langue: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="1224" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="mention_edition" value="&lt;b&gt;legacy.mention_edition&lt;/b&gt;&#xa;──────────────────────────&#xa;id_notice: bigint&#xa;mention: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="1354" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="mention_responsabilite" value="&lt;b&gt;legacy.mention_responsabilite&lt;/b&gt;&#xa;─────────────────────────────────&#xa;id_mention_res: bigint&#xa;nom: text&#xa;autre_partie: text&#xa;collectivite: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="1474" width="255" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="mention_res_collection" value="&lt;b&gt;legacy.mention_res_collection&lt;/b&gt;&#xa;─────────────────────────────────&#xa;id_collection: bigint&#xa;id_mention_res: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="1634" width="255" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="mots_cles" value="&lt;b&gt;legacy.mots_cles&lt;/b&gt;&#xa;──────────────────────&#xa;id_mot_cle: bigint&#xa;mot_cle: text&#xa;is_indexed: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="1764" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="mots_vides" value="&lt;b&gt;legacy.mots_vides&lt;/b&gt;&#xa;──────────────────────&#xa;mot_vide: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="24" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="newacquis" value="&lt;b&gt;legacy.newacquis&lt;/b&gt;&#xa;──────────────────────&#xa;id_notice: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="1914" width="250" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice" value="&lt;b&gt;legacy.notice&lt;/b&gt;&#xa;────────────────────────────────&#xa;id_notice: bigint&#xa;id_source_article: bigint&#xa;id_type: bigint&#xa;id_periodicite: text&#xa;titre_propre: text&#xa;sous_titre: text&#xa;n_partie: text&#xa;collation_imp_materielle: text&#xa;collation_autres_car_mat: text&#xa;collation_format: text&#xa;nbr_exemple: bigint&#xa;cote: text&#xa;localisation: text&#xa;cdd: text&#xa;resume: text&#xa;isbn: text&#xa;date_1er_pub: text&#xa;titre_cle: text&#xa;numero_vol: text&#xa;issn_notice: text&#xa;note_generale: text&#xa;is_indexed: bigint&#xa;accessibilite: text&#xa;exemplaire_existe: numeric&#xa;type_donnees_resource_elec: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="2024" width="250" height="478" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_collection" value="&lt;b&gt;legacy.notice_collection&lt;/b&gt;&#xa;────────────────────────────&#xa;id_notice: bigint&#xa;id_collection: bigint&#xa;numero_dans_collection: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="2534" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_dip_dis_etab" value="&lt;b&gt;legacy.notice_dip_dis_etab&lt;/b&gt;&#xa;──────────────────────────────&#xa;id_diplome: bigint&#xa;id_etablissement: bigint&#xa;id_discipline: bigint&#xa;id_notice: bigint&#xa;note_texte: text&#xa;anne_soutenance: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="2684" width="250" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_edition" value="&lt;b&gt;legacy.notice_edition&lt;/b&gt;&#xa;─────────────────────────&#xa;id_ville: bigint&#xa;id_editeur: bigint&#xa;id_notice: bigint&#xa;date_edition: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="2874" width="250" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_langue" value="&lt;b&gt;legacy.notice_langue&lt;/b&gt;&#xa;────────────────────────&#xa;id_notice: bigint&#xa;id_langue: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3034" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_mention_edition" value="&lt;b&gt;legacy.notice_mention_edition&lt;/b&gt;&#xa;─────────────────────────────────&#xa;id_notice: bigint&#xa;mention_edition: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3164" width="255" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_mot_cle" value="&lt;b&gt;legacy.notice_mot_cle&lt;/b&gt;&#xa;─────────────────────────&#xa;id_notice: bigint&#xa;id_mot_cle: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3294" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_terme" value="&lt;b&gt;legacy.notice_terme&lt;/b&gt;&#xa;───────────────────────&#xa;id_terme: bigint&#xa;id_notice: bigint&#xa;poids_terme: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="134" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_terme_exact" value="&lt;b&gt;legacy.notice_terme_exact&lt;/b&gt;&#xa;─────────────────────────────&#xa;id_terme_exact: bigint&#xa;id_notice: bigint&#xa;poids_terme: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="274" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="notice_theme" value="&lt;b&gt;legacy.notice_theme&lt;/b&gt;&#xa;───────────────────────&#xa;id_notice: bigint&#xa;id_theme: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3414" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="operation" value="&lt;b&gt;legacy.operation&lt;/b&gt;&#xa;──────────────────────&#xa;id_operation: bigint&#xa;operation: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="34" y="774" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="parametres_catlib_pret" value="&lt;b&gt;legacy.parametres_catlib_pret&lt;/b&gt;&#xa;─────────────────────────────────&#xa;duree_reservation: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="44" y="854" width="255" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pays" value="&lt;b&gt;legacy.pays&lt;/b&gt;&#xa;──────────────────────&#xa;id_pays: text&#xa;pays: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3544" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="pays_publication" value="&lt;b&gt;legacy.pays_publication&lt;/b&gt;&#xa;───────────────────────────&#xa;id_notice: bigint&#xa;id_pays: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3674" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="penalite" value="&lt;b&gt;legacy.penalite&lt;/b&gt;&#xa;────────────────────────────&#xa;id_categorie: text&#xa;jours_retard: numeric&#xa;nombre_jours_retard: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="964" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="penalite_adherent" value="&lt;b&gt;legacy.penalite_adherent&lt;/b&gt;&#xa;──────────────────────────────&#xa;id_adherent: text&#xa;date_penalite: timestamp&#xa;nombre_jours_penalite: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="1114" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="penalite_adherent_temp" value="&lt;b&gt;legacy.penalite_adherent_temp&lt;/b&gt;&#xa;─────────────────────────────────&#xa;id_adherent: text&#xa;date_penalite: timestamp&#xa;nombre_jours_penalite: numeric" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="44" y="1254" width="255" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="periodicite" value="&lt;b&gt;legacy.periodicite&lt;/b&gt;&#xa;──────────────────────&#xa;id_periodicite: text&#xa;periodicite: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3804" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="position" value="&lt;b&gt;legacy.position&lt;/b&gt;&#xa;──────────────────────&#xa;id_position: numeric&#xa;libelle_position: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="34" y="904" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="pret" value="&lt;b&gt;legacy.pret&lt;/b&gt;&#xa;──────────────────────&#xa;id_adherent: text&#xa;id_exemplaire: text&#xa;date_pret: timestamp&#xa;etat_duree: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="1404" width="250" height="121" as="geometry"/>
+        </mxCell>
+        <mxCell id="reservation" value="&lt;b&gt;legacy.reservation&lt;/b&gt;&#xa;────────────────────────────&#xa;id_adherent: text&#xa;cote: text&#xa;heure_reservation: timestamp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="54" y="1564" width="250" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="selection" value="&lt;b&gt;legacy.selection&lt;/b&gt;&#xa;───────────────────────&#xa;id_selection: bigint&#xa;libelle_selection: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="3924" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="selection_notice" value="&lt;b&gt;legacy.selection_notice&lt;/b&gt;&#xa;───────────────────────────&#xa;id_selection: bigint&#xa;id_notice: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="4054" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="source_article" value="&lt;b&gt;legacy.source_article&lt;/b&gt;&#xa;──────────────────────────&#xa;id_source_article: bigint&#xa;titre_source_article: text&#xa;date_pub_article: text&#xa;intervale_page: text&#xa;numero_revue: text&#xa;issn_revue: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="4184" width="250" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="table_cdd" value="&lt;b&gt;legacy.table_cdd&lt;/b&gt;&#xa;──────────────────────&#xa;cdd: text&#xa;libelle: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="4374" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="terme" value="&lt;b&gt;legacy.terme&lt;/b&gt;&#xa;──────────────────────&#xa;id_terme: bigint&#xa;terme: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="414" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="terme_exact" value="&lt;b&gt;legacy.terme_exact&lt;/b&gt;&#xa;──────────────────────&#xa;id_terme_exact: bigint&#xa;terme_exact: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="544" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="theme" value="&lt;b&gt;legacy.theme&lt;/b&gt;&#xa;──────────────────────&#xa;id_theme: text&#xa;theme: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="4504" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="type_notice" value="&lt;b&gt;legacy.type_notice&lt;/b&gt;&#xa;──────────────────────&#xa;id_type: bigint&#xa;type_notice: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="4634" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="utilisateur" value="&lt;b&gt;legacy.utilisateur [NO PASSWORD]&lt;/b&gt;&#xa;────────────────────────────────────&#xa;compte: text&#xa;nom: text&#xa;column1: text&#xa;email: text&#xa;datecrerationcompte: timestamp" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_5">
+          <mxGeometry x="24" y="1034" width="276" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="ville" value="&lt;b&gt;legacy.ville&lt;/b&gt;&#xa;──────────────────────&#xa;id_ville: bigint&#xa;ville: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="4754" width="250" height="87" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="verifies 1:1 SCN row counts (61 tables)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d6b656;endArrow=open;" edge="1" parent="1" source="extract_manifest" target="notice">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="310" y="1700"/><mxPoint x="330" y="1700"/><mxPoint x="330" y="1700"/><mxPoint x="330" y="1700"/><mxPoint x="330" y="4150"/><mxPoint x="330" y="4150"/><mxPoint x="330" y="4150"/><mxPoint x="360" y="4150"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="DELETE | REPAIR | ARCHIVE_LEGACY" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d79b00;endArrow=block;" edge="1" parent="1" source="librarian_decision" target="quarantine_archive">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="280" y="1470"/><mxPoint x="360" y="1470"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="archives orphans &amp; conflicts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#b85450;endArrow=open;" edge="1" parent="1" source="quarantine_archive" target="pret">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="1470"/><mxPoint x="730" y="1470"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="maps source_key -&gt; ils.id (idempotency)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#82b366;endArrow=open;" edge="1" parent="1" source="id_map" target="adherent">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="300" y="1820"/><mxPoint x="310" y="1820"/><mxPoint x="310" y="1820"/><mxPoint x="310" y="1820"/><mxPoint x="310" y="6870"/><mxPoint x="310" y="6870"/><mxPoint x="310" y="6870"/><mxPoint x="360" y="6870"/></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

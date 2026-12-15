@@ -1,0 +1,20 @@
+issue_code,source_table,source_key,description,recommended_action,librarian_guidance
+ORPHAN_ADHERENT_LOOKUP,adherent,E-991,"Adherent ZERROUKI Sami has invalid/missing category=FANTOME_CATEGORIE_TRES_LONGUE_DEPASSE_10, position=999, or state=99",REPAIR,Mapped to safe fallback state (blocked) and NULL category/position until staff repair at desk
+ORPHAN_ADHERENT_LOOKUP,adherent,E-992,"Adherent BOUZID Meriem has invalid/missing category=NULL, position=NULL, or state=NULL",REPAIR,Mapped to safe fallback state (blocked) and NULL category/position until staff repair at desk
+ORPHAN_AQUISITION_ORDER,aquisition,CMD-GHOST|INF-001/1,Order line for copy INF-001/1 references missing NUM_COMMANDE=CMD-GHOST,ARCHIVE_LEGACY,Verify paper invoice before creating missing purchase order
+ORPHAN_CATALOG_CHILD_LINK,notice_theme,101|TH-MISSING,"Theme link (101, TH-MISSING) missing notice or theme",DELETE,Orphan child link left behind by disabled ON DELETE CASCADE FK
+ORPHAN_CATALOG_CHILD_LINK,newacquis,9999,NEWACQUIS entry for deleted notice 9999,DELETE,Orphan child link left behind by disabled ON DELETE CASCADE FK
+ORPHAN_CATALOG_CHILD_LINK,notice_mention_edition,9999,NOTICE_MENTION_EDITION for deleted notice 9999,DELETE,Orphan child link left behind by disabled ON DELETE CASCADE FK
+ORPHAN_CATALOG_CHILD_LINK,notice_dip_dis_etab,9999,Thesis metadata for deleted notice 9999,DELETE,Orphan child link left behind by disabled ON DELETE CASCADE FK
+ORPHAN_CATALOG_CHILD_LINK,auteur,9999|1,AUTEUR link to deleted notice 9999,DELETE,Orphan child link left behind by disabled ON DELETE CASCADE FK
+ORPHAN_CATALOG_CHILD_LINK,notice_langue,9999|fre,Language fre for deleted notice 9999,DELETE,Orphan child link left behind by disabled ON DELETE CASCADE FK
+ORPHAN_EXEMPLAIRE_COTE,exemplaire,NULLCOTE/1,Copy NULLCOTE/1 has NULL or unknown/ambiguous COTE=NULL,ARCHIVE_LEGACY,Link copy to a valid notice COTE or withdraw physical item
+ORPHAN_EXEMPLAIRE_COTE,exemplaire,ORP-01/1,Copy ORP-01/1 has NULL or unknown/ambiguous COTE=ORP-01,ARCHIVE_LEGACY,Link copy to a valid notice COTE or withdraw physical item
+ORPHAN_HIST_AUTH_ADMIN,historique_auth,oldadmin|2023-04-12 09:15:00|E-122,"Audit event references deleted admin=oldadmin (migrated with actor_person_id=NULL, raw actor in JSON)",REPAIR,Audit row preserved with raw legacy admin code in after JSON payload
+ORPHAN_HIST_PRET,historique_pret,P-010|DEL-001/1|2023-11-01 09:00:00,Closed loan references missing adherent (P-010) or unmigrated copy (DEL-001/1),ARCHIVE_LEGACY,Keep in legacy schema for historical audit; do not invent dummy catalog copies
+ORPHAN_NOTICE_LOOKUPS,notice,104,Notice 104 (Migration securisee des systemes documen) references missing CDD=999.999 or missing ID_SOURCE_ARTICLE=888,REPAIR,Notice migrated with orphan CDD/serial_source_id nulled out; repair classification in catalog UI
+ORPHAN_PENALITE_ADHERENT,penalite_adherent,E-405|2026-12-08 00:00:00,Active penalty (7 days) references missing adherent=E-405,DELETE,Card no longer exists in ADHERENT; archive and drop active penalty
+ORPHAN_PENALITE_RULE_CAT,penalite,GHOST_CAT|1,Penalty multiplier row references missing category=GHOST_CAT,DELETE,Obsolete category code not present in CATEGORIE
+ORPHAN_PRET_ADHERENT,pret,E-404|INF-001/2|2026-12-02 14:00:00,Open loan copy=INF-001/2 references missing adherent=E-404,ARCHIVE_LEGACY,Investigate physical shelf / desk log; create patron or check in copy
+ORPHAN_PRET_EXEMPLAIRE,pret,P-010|INF-999/1|2026-12-02 15:00:00,Open loan adherent=P-010 references missing copy=INF-999/1,ARCHIVE_LEGACY,Verify barcode on physical book; add copy record or clear phantom loan
+ORPHAN_RESERVATION_COTE,reservation,E-122|NO-SUCH-COTE|2026-12-14 11:00:00,Reservation by E-122 references unknown COTE=NO-SUCH-COTE,DELETE,Target notice does not exist; cancel orphan reservation

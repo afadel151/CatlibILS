@@ -1,0 +1,119 @@
+-- ============================================================================
+-- oracle/fix_apply_01_indexes.sql
+-- Risk Order: 1 of 4 (LOW RISK - Non-unique FK, join, and search indexes)
+-- Target: Oracle 11g Release 2 (11.2), schema MATAOUI
+--
+-- WHY THIS MATTERS:
+--   1. Six declared foreign keys in DB_schema/REF_CONSTRAINTS/ lack a leading
+--      index (COMMANDE.ID_FOURNISSEUR, EXEMPLAIRE.ID_ETAT,
+--      HISTORIQUE_AUTH.ID_ADHERENT, HISTORIQUE_AUTH.ID_TYPE_OPERATION,
+--      NOTICE.CDD, SELECTION_NOTICE.ID_NOTICE). In Oracle 11g, updating or
+--      deleting a parent PK takes a full-table share lock (TM) on unindexed
+--      child tables.
+--   2. Hot circulation and catalog joins (NOTICE.COTE, EXEMPLAIRE.COTE,
+--      RESERVATION.COTE, PRET.ID_EXEMPLAIRE, HISTORIQUE_PRET.*) currently do
+--      full table scans on every checkout, return, and OPAC/desk lookup.
+--
+-- LOCKING NOTE (ORACLE 11.2):
+--   - Uses CREATE INDEX ... ONLINE (Enterprise Edition): takes only a brief
+--     dictionary/row-share lock at the start and end of the index build;
+--     concurrent Pascal DML (INSERT/UPDATE/DELETE) is NOT blocked.
+--   - NOTE FOR STANDARD EDITION (SE / SE1 / XE): ONLINE index builds raise
+--     ORA-00439 ("feature not enabled: Online Index Build"). If V$VERSION in
+--     profile_readonly.sql shows Standard Edition, remove the keyword ONLINE
+--     and run during a brief closed-desk window (each small library table
+--     builds in < 2 seconds under a Share table lock).
+--
+-- ALL IDENTIFIERS ARE <= 28 CHARACTERS (11g max is 30).
+-- ============================================================================
+
+ALTER SESSION SET CURRENT_SCHEMA = MATAOUI;
+ALTER SESSION SET DDL_LOCK_TIMEOUT = 30;
+
+-- 1. Unindexed declared foreign keys (eliminates 11g TM table-lock contention)
+CREATE INDEX "MATAOUI"."IDX_COMMANDE_FOURNISSEUR_FK"
+  ON "MATAOUI"."COMMANDE" ("ID_FOURNISSEUR") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_EXEMPLAIRE_ETAT_FK"
+  ON "MATAOUI"."EXEMPLAIRE" ("ID_ETAT") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_HIST_AUTH_ADHERENT_FK"
+  ON "MATAOUI"."HISTORIQUE_AUTH" ("ID_ADHERENT") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_HIST_AUTH_TYPE_OP_FK"
+  ON "MATAOUI"."HISTORIQUE_AUTH" ("ID_TYPE_OPERATION") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_NOTICE_CDD_FK"
+  ON "MATAOUI"."NOTICE" ("CDD") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_SEL_NOTICE_ID_NOTICE_FK"
+  ON "MATAOUI"."SELECTION_NOTICE" ("ID_NOTICE") TABLESPACE "USERS" ONLINE;
+
+-- 2. Unindexed circulation & catalog join columns (COTE, copy barcode, history, lookups)
+-- Note: IDX_NOTICE_COTE is non-unique here so it always succeeds even before
+-- duplicates are cleaned; fix_apply_02_unique_guards.sql can enforce uniqueness
+-- on top of this index once profile_readonly.sql confirms 0 duplicates.
+CREATE INDEX "MATAOUI"."IDX_NOTICE_COTE"
+  ON "MATAOUI"."NOTICE" ("COTE") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_EXEMPLAIRE_COTE"
+  ON "MATAOUI"."EXEMPLAIRE" ("COTE") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_RESERVATION_COTE"
+  ON "MATAOUI"."RESERVATION" ("COTE") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_PRET_EXEMPLAIRE_FK"
+  ON "MATAOUI"."PRET" ("ID_EXEMPLAIRE") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_HIST_PRET_ADHERENT"
+  ON "MATAOUI"."HISTORIQUE_PRET" ("ID_ADHERENT", "DATE_PRET") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_HIST_PRET_EXEMPLAIRE"
+  ON "MATAOUI"."HISTORIQUE_PRET" ("ID_EXEMPLAIRE") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_ADHERENT_CATEGORIE_FK"
+  ON "MATAOUI"."ADHERENT" ("ID_CATEGORIE") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_ADHERENT_POSITION_FK"
+  ON "MATAOUI"."ADHERENT" ("ID_POSITION") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_ADHERENT_ETAT_FK"
+  ON "MATAOUI"."ADHERENT" ("ETAT_ADHERENT") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_AQUISITION_EXEMPLAIRE_FK"
+  ON "MATAOUI"."AQUISITION" ("ID_EXEMPLAIRE") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_NEWACQUIS_ID_NOTICE_FK"
+  ON "MATAOUI"."NEWACQUIS" ("ID_NOTICE") TABLESPACE "USERS" ONLINE;
+
+-- 3. Desk & catalog search columns
+CREATE INDEX "MATAOUI"."IDX_NOTICE_ISBN"
+  ON "MATAOUI"."NOTICE" ("ISBN") TABLESPACE "USERS" ONLINE;
+
+CREATE INDEX "MATAOUI"."IDX_ADHERENT_NOM"
+  ON "MATAOUI"."ADHERENT" ("NOM", "PRENOM") TABLESPACE "USERS" ONLINE;
+
+-- ============================================================================
+-- ROLLBACK STATEMENTS (run individually or as a block to revert completely)
+-- ============================================================================
+/*
+DROP INDEX "MATAOUI"."IDX_ADHERENT_NOM";
+DROP INDEX "MATAOUI"."IDX_NOTICE_ISBN";
+DROP INDEX "MATAOUI"."IDX_NEWACQUIS_ID_NOTICE_FK";
+DROP INDEX "MATAOUI"."IDX_AQUISITION_EXEMPLAIRE_FK";
+DROP INDEX "MATAOUI"."IDX_ADHERENT_ETAT_FK";
+DROP INDEX "MATAOUI"."IDX_ADHERENT_POSITION_FK";
+DROP INDEX "MATAOUI"."IDX_ADHERENT_CATEGORIE_FK";
+DROP INDEX "MATAOUI"."IDX_HIST_PRET_EXEMPLAIRE";
+DROP INDEX "MATAOUI"."IDX_HIST_PRET_ADHERENT";
+DROP INDEX "MATAOUI"."IDX_PRET_EXEMPLAIRE_FK";
+DROP INDEX "MATAOUI"."IDX_RESERVATION_COTE";
+DROP INDEX "MATAOUI"."IDX_EXEMPLAIRE_COTE";
+DROP INDEX "MATAOUI"."IDX_NOTICE_COTE";
+DROP INDEX "MATAOUI"."IDX_SEL_NOTICE_ID_NOTICE_FK";
+DROP INDEX "MATAOUI"."IDX_NOTICE_CDD_FK";
+DROP INDEX "MATAOUI"."IDX_HIST_AUTH_TYPE_OP_FK";
+DROP INDEX "MATAOUI"."IDX_HIST_AUTH_ADHERENT_FK";
+DROP INDEX "MATAOUI"."IDX_EXEMPLAIRE_ETAT_FK";
+DROP INDEX "MATAOUI"."IDX_COMMANDE_FOURNISSEUR_FK";
+*/

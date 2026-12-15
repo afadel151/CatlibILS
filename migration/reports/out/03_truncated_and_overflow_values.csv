@@ -1,0 +1,5 @@
+issue_code,source_table,source_key,description,recommended_action
+EDITION_STATEMENT_MERGED,notice,101,"Both MENTION_EDITION (""2e ed."") and NOTICE_MENTION_EDITION (""2e edition revue et augmentee"") exist; keeping longer value",REPAIR
+OVERFLOW_ADHERENT_CATEGORIE,adherent,E-991,"ID_CATEGORIE (40 bytes: ""FANTOME_CATEGORIE_TRES_LONGUE_DEPASSE_10"") exceeds CATEGORIE.ID_CATEGORIE VARCHAR2(10)",REPAIR
+OVERFLOW_NOTICE_COTE_15B,notice,103,"NOTICE.COTE (19 bytes: ""LONG-COTE-123456789"") exceeded legacy EXEMPLAIRE/RESERVATION 15-byte limit (preserved intact in PostgreSQL text)",REPAIR
+TRUNCATED_NOTICE_RESUME_2048B,notice,103,NOTICE.RESUME hits legacy 2048-byte ceiling (2048 bytes) and was likely truncated on insert in Oracle,REPAIR
