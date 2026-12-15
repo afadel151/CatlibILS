@@ -29,14 +29,14 @@ CREATE TABLE IF NOT EXISTS ils.category (
   penalty_days_per_late_day integer NOT NULL CHECK (penalty_days_per_late_day >= 0)
 );
 
-CREATE TABLE IF NOT EXISTS ils.person_state (
+CREATE TABLE IF NOT EXISTS ils.adherent_state (
   id         integer PRIMARY KEY,
   code       text UNIQUE NOT NULL,
   label      text NOT NULL,
   can_borrow boolean NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS ils.person_position (
+CREATE TABLE IF NOT EXISTS ils.adherent_position (
   id    integer PRIMARY KEY,
   label text NOT NULL
 );
@@ -112,51 +112,68 @@ CREATE TABLE IF NOT EXISTS ils.institution (
 );
 
 -- ============================================================================
--- 2. PEOPLE (ADHERENT ID = CARD NUMBER) & DELEGATED AUTHENTICATION / ROLES
+-- 2. SEPARATED IDENTITY: `ils.adherent` (CARD = adherent_no) & `ils.staff` (RBAC)
+--    Unified school auth identifier: school_uid == compteUtilisateur.
+--    - `ils.staff.school_uid` is NOT NULL (every staff user MUST be registered
+--      in the school auth server).
+--    - `ils.adherent.school_uid` is NULLABLE (adherents can borrow & reserve
+--      at the desk via `adherent_no` without a school account; for OPAC access
+--      they register at the school auth desk and staff link `school_uid`).
+--    - If a staff member also borrows books, they have a row in `ils.adherent`
+--      with the same `school_uid`.
 -- ============================================================================
 
-CREATE TABLE IF NOT EXISTS ils.person (
+CREATE TABLE IF NOT EXISTS ils.staff (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  school_uid text NOT NULL UNIQUE
+             CHECK (school_uid = btrim(school_uid) AND school_uid <> ''),
+  last_name  text NOT NULL,
+  first_name text NOT NULL DEFAULT '',
+  email      text,
+  is_active  boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS staff_school_uid_lower_uq
+  ON ils.staff (lower(school_uid));
+
+CREATE TABLE IF NOT EXISTS ils.adherent (
   id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  -- Unified school auth identifier: school_uid == compteUtilisateur.
-  -- Mandatory for staff (enforced via trg_person_role_requires_school_uid);
-  -- nullable for adherents (who can borrow & reserve at the desk via adherent_no
-  -- without a school account, and get school_uid linked by library staff after
-  -- registering at the school auth desk to use the OPAC).
-  school_uid     text UNIQUE,
   -- Adherent id == library card number, typed/scanned at the desk. Immutable, never reused.
   -- Generated: <CATEGORY_LETTER>-<YEAR>-<0001..9999>. Legacy adherents keep their old code.
   adherent_no    text UNIQUE CHECK (adherent_no IS NULL OR (adherent_no = upper(btrim(adherent_no)) AND adherent_no <> '')),
+  -- Unified school auth identifier (school_uid == compteUtilisateur), NULL until linked for OPAC.
+  school_uid     text UNIQUE CHECK (school_uid IS NULL OR (school_uid = btrim(school_uid) AND school_uid <> '')),
   -- Old Oracle ID_ADHERENT. For kind='legacy_placeholder' it is the reused code whose
   -- unattributable past history this row holds (Contract 21.3).
   legacy_code    text,
-  kind           text NOT NULL DEFAULT 'person'
-                 CHECK (kind IN ('person', 'legacy_placeholder')),
+  kind           text NOT NULL DEFAULT 'adherent'
+                 CHECK (kind IN ('adherent', 'legacy_placeholder')),
   last_name      text NOT NULL,
   first_name     text NOT NULL DEFAULT '',
   email          text,
   category_id    text REFERENCES ils.category(id),
-  position_id    integer REFERENCES ils.person_position(id),
-  state_id       integer NOT NULL REFERENCES ils.person_state(id),
-  merged_into_id bigint REFERENCES ils.person(id),
+  position_id    integer REFERENCES ils.adherent_position(id),
+  state_id       integer NOT NULL REFERENCES ils.adherent_state(id),
+  merged_into_id bigint REFERENCES ils.adherent(id),
   created_at     timestamptz NOT NULL DEFAULT now(),
   updated_at     timestamptz NOT NULL DEFAULT now(),
-  CHECK (kind = 'person' OR (school_uid IS NULL AND adherent_no IS NULL AND legacy_code IS NOT NULL)),
-  CHECK (school_uid IS NULL OR (school_uid = btrim(school_uid) AND school_uid <> ''))
+  CHECK (kind = 'adherent' OR (school_uid IS NULL AND adherent_no IS NULL AND legacy_code IS NOT NULL))
 );
 
--- Case-insensitive uniqueness on unified school auth identifier (`school_uid` / `compteUtilisateur`)
-CREATE UNIQUE INDEX IF NOT EXISTS person_school_uid_lower_uq
-  ON ils.person (lower(school_uid)) WHERE school_uid IS NOT NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS person_legacy_code_uq
-  ON ils.person (legacy_code, kind) WHERE legacy_code IS NOT NULL;
-CREATE INDEX IF NOT EXISTS person_category_fk_idx    ON ils.person (category_id);
-CREATE INDEX IF NOT EXISTS person_position_fk_idx    ON ils.person (position_id);
-CREATE INDEX IF NOT EXISTS person_state_fk_idx       ON ils.person (state_id);
-CREATE INDEX IF NOT EXISTS person_merged_into_fk_idx ON ils.person (merged_into_id) WHERE merged_into_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS person_name_trgm_idx      ON ils.person USING gin ((last_name || ' ' || first_name) gin_trgm_ops)
-  WHERE kind = 'person';
+CREATE UNIQUE INDEX IF NOT EXISTS adherent_school_uid_lower_uq
+  ON ils.adherent (lower(school_uid)) WHERE school_uid IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS adherent_legacy_code_uq
+  ON ils.adherent (legacy_code, kind) WHERE legacy_code IS NOT NULL;
+CREATE INDEX IF NOT EXISTS adherent_category_fk_idx    ON ils.adherent (category_id);
+CREATE INDEX IF NOT EXISTS adherent_position_fk_idx    ON ils.adherent (position_id);
+CREATE INDEX IF NOT EXISTS adherent_state_fk_idx       ON ils.adherent (state_id);
+CREATE INDEX IF NOT EXISTS adherent_merged_into_fk_idx ON ils.adherent (merged_into_id) WHERE merged_into_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS adherent_name_trgm_idx      ON ils.adherent USING gin ((last_name || ' ' || first_name) gin_trgm_ops)
+  WHERE kind = 'adherent';
 
--- No `card` table (decision): the card number IS the adherent id (`person.adherent_no`).
+-- No `card` table (decision): the card number IS `adherent.adherent_no`.
 -- New ids are generated as <CATEGORY_LETTER>-<CREATION_YEAR>-<4-digit counter>, e.g. E-2026-0001.
 -- The counter restarts every year per category letter, so ids are never reused.
 CREATE TABLE IF NOT EXISTS ils.adherent_counter (
@@ -193,26 +210,26 @@ BEGIN
 END;
 $$;
 
--- Auto-assign the id to every new real person that has a category and no explicit id.
+-- Auto-assign the id to every new real adherent that has a category and no explicit id.
 -- Migrated legacy adherents insert their old card code explicitly (physical cards stay valid).
 CREATE OR REPLACE FUNCTION ils.assign_adherent_no()
 RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF NEW.kind = 'person' AND NEW.adherent_no IS NULL AND NEW.category_id IS NOT NULL THEN
+  IF NEW.kind = 'adherent' AND NEW.adherent_no IS NULL AND NEW.category_id IS NOT NULL THEN
     NEW.adherent_no := ils.next_adherent_no(NEW.category_id, NEW.created_at);
   END IF;
   RETURN NEW;
 END;
 $$;
 
-DROP TRIGGER IF EXISTS trg_person_assign_adherent_no ON ils.person;
-CREATE TRIGGER trg_person_assign_adherent_no
-  BEFORE INSERT ON ils.person
+DROP TRIGGER IF EXISTS trg_adherent_assign_adherent_no ON ils.adherent;
+CREATE TRIGGER trg_adherent_assign_adherent_no
+  BEFORE INSERT ON ils.adherent
   FOR EACH ROW EXECUTE FUNCTION ils.assign_adherent_no();
 
--- Roles & permissions per .agents/rules/ils-db-migration.md lines 36-38
+-- Staff roles & permissions (ADMIN, CIRCULATION, ACQUISITION; "Adherent" is implicit)
 CREATE TABLE IF NOT EXISTS ils.app_role (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   code        text UNIQUE NOT NULL CHECK (code = upper(btrim(code)) AND code <> ''),
@@ -233,75 +250,56 @@ CREATE TABLE IF NOT EXISTS ils.role_permission (
 );
 CREATE INDEX IF NOT EXISTS role_permission_perm_fk_idx ON ils.role_permission (permission_id);
 
-CREATE TABLE IF NOT EXISTS ils.person_role (
-  person_id  bigint NOT NULL REFERENCES ils.person(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS ils.staff_role (
+  staff_id   bigint NOT NULL REFERENCES ils.staff(id) ON DELETE CASCADE,
   role_id    bigint NOT NULL REFERENCES ils.app_role(id),
-  granted_by bigint REFERENCES ils.person(id),
+  granted_by bigint REFERENCES ils.staff(id),
   granted_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (person_id, role_id)
+  PRIMARY KEY (staff_id, role_id)
 );
-CREATE INDEX IF NOT EXISTS person_role_role_fk_idx       ON ils.person_role (role_id);
-CREATE INDEX IF NOT EXISTS person_role_granted_by_fk_idx ON ils.person_role (granted_by) WHERE granted_by IS NOT NULL;
+CREATE INDEX IF NOT EXISTS staff_role_role_fk_idx       ON ils.staff_role (role_id);
+CREATE INDEX IF NOT EXISTS staff_role_granted_by_fk_idx ON ils.staff_role (granted_by) WHERE granted_by IS NOT NULL;
 
--- Business invariant: every staff user (holding a role in person_role) MUST be
--- registered in the school auth server (school_uid IS NOT NULL). Adherents have
--- no person_role row and may borrow/reserve at the desk with school_uid IS NULL.
-CREATE OR REPLACE FUNCTION ils.enforce_staff_requires_school_uid()
-RETURNS trigger
-LANGUAGE plpgsql
-AS $$
-DECLARE
-  v_uid text;
-BEGIN
-  IF TG_TABLE_NAME = 'person_role' THEN
-    SELECT school_uid INTO v_uid FROM ils.person WHERE id = NEW.person_id;
-    IF v_uid IS NULL THEN
-      RAISE EXCEPTION 'Staff role assignment requires person % to have a non-null school_uid (compteUtilisateur)', NEW.person_id;
-    END IF;
-    RETURN NEW;
-  ELSIF TG_TABLE_NAME = 'person' THEN
-    IF NEW.school_uid IS NULL AND EXISTS (SELECT 1 FROM ils.person_role WHERE person_id = NEW.id) THEN
-      RAISE EXCEPTION 'Cannot clear school_uid on person % while they hold staff roles in person_role', NEW.id;
-    END IF;
-    RETURN NEW;
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-DROP TRIGGER IF EXISTS trg_person_role_requires_school_uid ON ils.person_role;
-CREATE TRIGGER trg_person_role_requires_school_uid
-  BEFORE INSERT OR UPDATE ON ils.person_role
-  FOR EACH ROW EXECUTE FUNCTION ils.enforce_staff_requires_school_uid();
-
-DROP TRIGGER IF EXISTS trg_person_keep_staff_school_uid ON ils.person;
-CREATE TRIGGER trg_person_keep_staff_school_uid
-  BEFORE UPDATE OF school_uid ON ils.person
-  FOR EACH ROW EXECUTE FUNCTION ils.enforce_staff_requires_school_uid();
-
-CREATE TABLE IF NOT EXISTS ils.refresh_token (
+CREATE TABLE IF NOT EXISTS ils.staff_refresh_token (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  person_id   bigint NOT NULL REFERENCES ils.person(id) ON DELETE CASCADE,
+  staff_id    bigint NOT NULL REFERENCES ils.staff(id) ON DELETE CASCADE,
   family_id   uuid NOT NULL,
   token_hash  bytea UNIQUE NOT NULL,
   created_at  timestamptz NOT NULL DEFAULT now(),
   expires_at  timestamptz NOT NULL,
   used_at     timestamptz,
   revoked_at  timestamptz,
-  replaced_by bigint REFERENCES ils.refresh_token(id),
+  replaced_by bigint REFERENCES ils.staff_refresh_token(id),
   created_ip  text,
   CHECK (expires_at > created_at)
 );
-CREATE INDEX IF NOT EXISTS refresh_token_person_fk_idx      ON ils.refresh_token (person_id);
-CREATE INDEX IF NOT EXISTS refresh_token_family_idx         ON ils.refresh_token (family_id);
-CREATE INDEX IF NOT EXISTS refresh_token_replaced_by_fk_idx ON ils.refresh_token (replaced_by) WHERE replaced_by IS NOT NULL;
+CREATE INDEX IF NOT EXISTS staff_rt_staff_fk_idx       ON ils.staff_refresh_token (staff_id);
+CREATE INDEX IF NOT EXISTS staff_rt_family_idx         ON ils.staff_refresh_token (family_id);
+CREATE INDEX IF NOT EXISTS staff_rt_replaced_by_fk_idx ON ils.staff_refresh_token (replaced_by) WHERE replaced_by IS NOT NULL;
 
--- `setting` references `person` for `updated_by`
+CREATE TABLE IF NOT EXISTS ils.adherent_refresh_token (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  adherent_id bigint NOT NULL REFERENCES ils.adherent(id) ON DELETE CASCADE,
+  family_id   uuid NOT NULL,
+  token_hash  bytea UNIQUE NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz NOT NULL,
+  used_at     timestamptz,
+  revoked_at  timestamptz,
+  replaced_by bigint REFERENCES ils.adherent_refresh_token(id),
+  created_ip  text,
+  CHECK (expires_at > created_at)
+);
+CREATE INDEX IF NOT EXISTS adherent_rt_adherent_fk_idx    ON ils.adherent_refresh_token (adherent_id);
+CREATE INDEX IF NOT EXISTS adherent_rt_family_idx         ON ils.adherent_refresh_token (family_id);
+CREATE INDEX IF NOT EXISTS adherent_rt_replaced_by_fk_idx ON ils.adherent_refresh_token (replaced_by) WHERE replaced_by IS NOT NULL;
+
+-- `setting` references `staff` for `updated_by`
 CREATE TABLE IF NOT EXISTS ils.setting (
   key        text PRIMARY KEY,
   value      jsonb NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now(),
-  updated_by bigint REFERENCES ils.person(id)
+  updated_by bigint REFERENCES ils.staff(id)
 );
 CREATE INDEX IF NOT EXISTS setting_updated_by_fk_idx ON ils.setting (updated_by) WHERE updated_by IS NOT NULL;
 
@@ -481,7 +479,7 @@ CREATE INDEX IF NOT EXISTS notice_list_item_notice_fk_idx ON ils.notice_list_ite
 
 CREATE TABLE IF NOT EXISTS ils.loan (
   id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  person_id         bigint NOT NULL REFERENCES ils.person(id),
+  adherent_id       bigint NOT NULL REFERENCES ils.adherent(id),
   copy_id           bigint NOT NULL REFERENCES ils.copy(id),
   loaned_at         timestamptz NOT NULL,
   due_on            date NOT NULL,
@@ -489,21 +487,21 @@ CREATE TABLE IF NOT EXISTS ils.loan (
   renewals          smallint NOT NULL DEFAULT 0 CHECK (renewals >= 0),
   returned_at       timestamptz,
   late_days         integer CHECK (late_days IS NULL OR late_days >= 0),
-  loaned_by         bigint REFERENCES ils.person(id),
-  returned_by       bigint REFERENCES ils.person(id),
+  loaned_by         bigint REFERENCES ils.staff(id),
+  returned_by       bigint REFERENCES ils.staff(id),
   legacy_etat_duree text,
   CHECK (returned_at IS NULL OR returned_at >= loaned_at)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS loan_one_open_per_copy ON ils.loan (copy_id) WHERE returned_at IS NULL;
 CREATE INDEX IF NOT EXISTS loan_copy_fk_idx        ON ils.loan (copy_id);
-CREATE INDEX IF NOT EXISTS loan_open_by_person     ON ils.loan (person_id) WHERE returned_at IS NULL;
-CREATE INDEX IF NOT EXISTS loan_person_history     ON ils.loan (person_id, loaned_at DESC);
+CREATE INDEX IF NOT EXISTS loan_open_by_adherent   ON ils.loan (adherent_id) WHERE returned_at IS NULL;
+CREATE INDEX IF NOT EXISTS loan_adherent_history   ON ils.loan (adherent_id, loaned_at DESC);
 CREATE INDEX IF NOT EXISTS loan_loaned_by_fk_idx   ON ils.loan (loaned_by) WHERE loaned_by IS NOT NULL;
 CREATE INDEX IF NOT EXISTS loan_returned_by_fk_idx ON ils.loan (returned_by) WHERE returned_by IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS ils.penalty (
   id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  person_id         bigint NOT NULL REFERENCES ils.person(id),
+  adherent_id       bigint NOT NULL REFERENCES ils.adherent(id),
   loan_id           bigint REFERENCES ils.loan(id),
   late_days         integer NOT NULL CHECK (late_days > 0),
   days_per_late_day integer NOT NULL CHECK (days_per_late_day >= 0),
@@ -513,19 +511,19 @@ CREATE TABLE IF NOT EXISTS ils.penalty (
   source            text NOT NULL DEFAULT 'return'
                     CHECK (source IN ('return', 'manual', 'legacy')),
   revoked_at        timestamptz,
-  revoked_by        bigint REFERENCES ils.person(id),
+  revoked_by        bigint REFERENCES ils.staff(id),
   revoke_reason     text,
   created_at        timestamptz NOT NULL DEFAULT now(),
   CHECK (ends_on >= starts_on)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS penalty_one_per_loan ON ils.penalty (loan_id) WHERE loan_id IS NOT NULL;
-CREATE INDEX IF NOT EXISTS penalty_person_fk_idx       ON ils.penalty (person_id);
-CREATE INDEX IF NOT EXISTS penalty_by_person           ON ils.penalty (person_id, ends_on) WHERE revoked_at IS NULL;
+CREATE INDEX IF NOT EXISTS penalty_adherent_fk_idx     ON ils.penalty (adherent_id);
+CREATE INDEX IF NOT EXISTS penalty_by_adherent         ON ils.penalty (adherent_id, ends_on) WHERE revoked_at IS NULL;
 CREATE INDEX IF NOT EXISTS penalty_revoked_by_fk_idx   ON ils.penalty (revoked_by) WHERE revoked_by IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS ils.reservation (
   id                bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  person_id         bigint NOT NULL REFERENCES ils.person(id),
+  adherent_id       bigint NOT NULL REFERENCES ils.adherent(id),
   notice_id         bigint NOT NULL REFERENCES ils.notice(id),
   created_at        timestamptz NOT NULL DEFAULT now(),
   state             text NOT NULL DEFAULT 'waiting'
@@ -538,11 +536,11 @@ CREATE TABLE IF NOT EXISTS ils.reservation (
   close_reason      text,
   CHECK (state <> 'ready' OR (copy_id IS NOT NULL AND hold_expires_at IS NOT NULL))
 );
-CREATE UNIQUE INDEX IF NOT EXISTS reservation_one_open_per_person_notice
-  ON ils.reservation (person_id, notice_id) WHERE state IN ('waiting', 'ready');
+CREATE UNIQUE INDEX IF NOT EXISTS reservation_one_open_per_adherent_notice
+  ON ils.reservation (adherent_id, notice_id) WHERE state IN ('waiting', 'ready');
 CREATE UNIQUE INDEX IF NOT EXISTS reservation_one_hold_per_copy
   ON ils.reservation (copy_id) WHERE state = 'ready';
-CREATE INDEX IF NOT EXISTS reservation_person_fk_idx         ON ils.reservation (person_id);
+CREATE INDEX IF NOT EXISTS reservation_adherent_fk_idx       ON ils.reservation (adherent_id);
 CREATE INDEX IF NOT EXISTS reservation_notice_fk_idx         ON ils.reservation (notice_id);
 CREATE INDEX IF NOT EXISTS reservation_copy_fk_idx           ON ils.reservation (copy_id) WHERE copy_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS reservation_fulfilled_loan_fk_idx ON ils.reservation (fulfilled_loan_id) WHERE fulfilled_loan_id IS NOT NULL;
@@ -593,21 +591,21 @@ CREATE TABLE IF NOT EXISTS ils.audit_action (
 );
 
 CREATE TABLE IF NOT EXISTS ils.audit_log (
-  id              bigint GENERATED ALWAYS AS IDENTITY,
-  at              timestamptz NOT NULL DEFAULT now(),
-  actor_person_id bigint REFERENCES ils.person(id),
-  action_id       bigint NOT NULL REFERENCES ils.audit_action(id),
-  action          text NOT NULL,
-  entity_type     text NOT NULL,
-  entity_id       text NOT NULL,
-  before          jsonb,
-  after           jsonb,
-  ip              text,
-  request_id      text,
+  id             bigint GENERATED ALWAYS AS IDENTITY,
+  at             timestamptz NOT NULL DEFAULT now(),
+  actor_staff_id bigint REFERENCES ils.staff(id),
+  action_id      bigint NOT NULL REFERENCES ils.audit_action(id),
+  action         text NOT NULL,
+  entity_type    text NOT NULL,
+  entity_id      text NOT NULL,
+  before         jsonb,
+  after          jsonb,
+  ip             text,
+  request_id     text,
   PRIMARY KEY (id, at)
 ) PARTITION BY RANGE (at);
 
-CREATE INDEX IF NOT EXISTS audit_log_actor_fk_idx  ON ils.audit_log (actor_person_id) WHERE actor_person_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS audit_log_actor_fk_idx  ON ils.audit_log (actor_staff_id) WHERE actor_staff_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS audit_log_action_fk_idx ON ils.audit_log (action_id);
 CREATE INDEX IF NOT EXISTS audit_log_entity_idx    ON ils.audit_log (entity_type, entity_id, at DESC);
 
@@ -694,16 +692,16 @@ CREATE TABLE IF NOT EXISTS ils.idempotency_key (
 );
 
 CREATE TABLE IF NOT EXISTS ils.notification (
-  id                  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  recipient_person_id bigint NOT NULL REFERENCES ils.person(id),
-  school_uid          text,
-  type                text NOT NULL,
-  params              jsonb NOT NULL,
-  dedupe_key          text UNIQUE,
-  created_at          timestamptz NOT NULL DEFAULT now(),
-  acked_at            timestamptz
+  id                    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  recipient_adherent_id bigint NOT NULL REFERENCES ils.adherent(id),
+  school_uid            text,
+  type                  text NOT NULL,
+  params                jsonb NOT NULL,
+  dedupe_key            text UNIQUE,
+  created_at            timestamptz NOT NULL DEFAULT now(),
+  acked_at              timestamptz
 );
-CREATE INDEX IF NOT EXISTS notification_recipient_fk_idx ON ils.notification (recipient_person_id);
+CREATE INDEX IF NOT EXISTS notification_recipient_fk_idx ON ils.notification (recipient_adherent_id);
 CREATE INDEX IF NOT EXISTS notification_unacked          ON ils.notification (id) WHERE acked_at IS NULL;
 
 -- Least-privilege grants per Contract section 5.2
@@ -711,7 +709,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ils TO ils_api;
 REVOKE UPDATE, DELETE ON ils.audit_log FROM ils_api;
 
 GRANT SELECT ON ALL TABLES IN SCHEMA ils TO ils_worker, ils_readonly, ils_backup;
-REVOKE SELECT ON ils.refresh_token FROM ils_readonly;
+REVOKE SELECT ON ils.staff_refresh_token, ils.adherent_refresh_token FROM ils_readonly;
 GRANT INSERT, UPDATE, DELETE ON ils.outbox_message, ils.notification, ils.reservation, ils.idempotency_key TO ils_worker;
 
 COMMIT;
