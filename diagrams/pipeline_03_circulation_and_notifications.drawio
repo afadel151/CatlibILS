@@ -1,0 +1,109 @@
+<mxfile>
+  <diagram id="autolayout" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="group_0" value="1. Entry &amp; Idempotency Gate (Contract 7)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;fontColor=#6c8ebf;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="406" y="6" width="273" height="293" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_1" value="2. Atomic Borrow Pipeline (Contract 6.2-6.3)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;fontColor=#82b366;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="6" y="326" width="538" height="473" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_2" value="3. Return, Penalty &amp; Hold Queue (Contract 6.4-6.5)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d79b00;fontColor=#d79b00;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="546" y="326" width="323" height="638" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_3" value="4. Transactional Outbox &amp; Worker Schedulers (Contract 9.5)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;fontColor=#9673a6;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="266" y="986" width="298" height="318" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_4" value="5. School Notification Pull (Contract 17)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d6b656;fontColor=#d6b656;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="576" y="1156" width="313" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="req" value="&lt;b&gt;Staff Desk / OPAC Request&lt;/b&gt;&#xa;Lookup by adherent_no (card)&#xa;or JWT sub + Idempotency-Key" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="24" width="220" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="idem" value="&lt;b&gt;ils.idempotency_key&lt;/b&gt;&#xa;SHA-256 request_hash:&#xa;422 reuse / 409 in-progress /&#xa;200 replay completed" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="34" y="174" width="215" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="locks" value="&lt;b&gt;Ordered Row Locks (READ COMMITTED)&lt;/b&gt;&#xa;SELECT ... FOR UPDATE:&#xa;1. adherent -&amp;gt; 2. copy -&amp;gt; 3. reservation&#xa;(prevents deadlocks; retry 40001/40P01)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="254" y="24" width="255" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="elig" value="&lt;b&gt;6 Eligibility Gates&lt;/b&gt;&#xa;1. Exists  2. can_borrow&#xa;3. No active penalty  4. Quota&#xa;5. Not same notice  6. Copy free" style="rhombus;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="274" y="174" width="230" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="refuse" value="&lt;b&gt;Typed Business Refusal&lt;/b&gt;&#xa;409 / 422 problem+json&#xa;(never HTTP 200)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="374" width="200" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="ins_loan" value="&lt;b&gt;Insert ils.loan&lt;/b&gt;&#xa;loan_one_open_per_copy UQ&#xa;due_on rolled past weekends/holidays&#xa;Fulfill ready reservation if held" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="274" y="364" width="240" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="ret_lock" value="&lt;b&gt;Atomic Return (Domain Idempotent)&lt;/b&gt;&#xa;Lock loan; if already returned -&gt; 200&#xa;late_days = max(0, return - due_on)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="34" y="24" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="late_chk" value="&lt;b&gt;late_days &amp;gt; 0?&lt;/b&gt;" style="rhombus;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="74" y="194" width="150" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="ins_pen" value="&lt;b&gt;Insert Independent ils.penalty&lt;/b&gt;&#xa;penalty_days = late_days x multiplier&#xa;ends_on rolled past weekends &amp;amp; holiday&#xa;(Admin revoke = soft audit, no DELETE)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="364" width="250" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="hold_handoff" value="&lt;b&gt;Reservation Queue Hand-Off&lt;/b&gt;&#xa;Oldest waiting (FOR UPDATE SKIP LOCKED)&#xa;-&amp;gt; state=ready, copy_id, hold_expires_at (+48h)&#xa;reservation_one_hold_per_copy UQ" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="34" y="524" width="265" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx_side" value="&lt;b&gt;Same-Transaction Side Effects&lt;/b&gt;&#xa;ils.audit_log (append-only)&#xa;ils.outbox_message&#xa;ils.notification (dedupe_key UQ)" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="34" y="24" width="230" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker_sched" value="&lt;b&gt;.NET Worker Schedulers&lt;/b&gt;&#xa;(PG advisory locks)&#xa;60s: reservation_expiry (re-handoff)&#xa;Daily: due_soon, overdue, penalty_ended&#xa;Nightly: stats_refresh MVs" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="194" width="250" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="school_pull" value="&lt;b&gt;School Notification Platform&lt;/b&gt;&#xa;GET /integration/v1/notifications (X-Api-Key)&#xa;Delivers to linked school_uid users&#xa;POST /integration/v1/notifications/ack" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="24" y="24" width="265" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="check / claim key" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="req" target="idem">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="540" y="110"/><mxPoint x="540" y="170"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="borrow" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="idem" target="locks">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="480" y="270"/><mxPoint x="480" y="340"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="locks" target="elig">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="390" y="430"/><mxPoint x="390" y="490"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="all 6 pass" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="elig" target="ins_loan">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="390" y="620"/><mxPoint x="390" y="680"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="any gate fails" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="elig" target="refuse">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="210" y="560"/><mxPoint x="130" y="560"/><mxPoint x="130" y="560"/><mxPoint x="130" y="560"/><mxPoint x="130" y="690"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="return" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="idem" target="ret_lock">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="610" y="270"/><mxPoint x="610" y="340"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ret_lock" target="late_chk">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="430"/><mxPoint x="700" y="510"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="late_chk" target="ins_pen">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="600"/><mxPoint x="700" y="680"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="on time" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="late_chk" target="hold_handoff">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="810" y="560"/><mxPoint x="830" y="560"/><mxPoint x="830" y="560"/><mxPoint x="830" y="560"/><mxPoint x="830" y="840"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="same tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ins_pen" target="hold_handoff">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="780"/><mxPoint x="700" y="840"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="commit together" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ins_loan" target="tx_side">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="410" y="780"/><mxPoint x="410" y="1000"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="reservation_ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="hold_handoff" target="tx_side">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="550" y="890"/><mxPoint x="530" y="890"/><mxPoint x="530" y="890"/><mxPoint x="530" y="890"/><mxPoint x="530" y="1000"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="polls / timers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="tx_side" target="worker_sched">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="380" y="1100"/><mxPoint x="380" y="1170"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="expires ready holds &amp;amp; queues reminders" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="worker_sched" target="tx_side">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="460" y="1180"/><mxPoint x="460" y="1110"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="unacked notifications" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="tx_side" target="school_pull">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="1060"/><mxPoint x="720" y="1060"/><mxPoint x="720" y="1060"/><mxPoint x="720" y="1060"/><mxPoint x="720" y="1170"/></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,130 @@
+<mxfile>
+  <diagram id="autolayout" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="group_0" value="1. Intake &amp; Immutable Blob Store (Contract 11 &amp; 13)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;fontColor=#6c8ebf;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="946" y="6" width="623" height="298" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_1" value="2. Outbox Relay &amp; RabbitMQ Broker (Contract 8 &amp; 9)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;fontColor=#82b366;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1266" y="316" width="633" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_2" value="3. Stateless Python Workers (uv / systemd sandbox)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d79b00;fontColor=#d79b00;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="6" y="466" width="1553" height="243" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_3" value="4. Derived Search Index (Contract 12)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;fontColor=#9673a6;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1596" y="16" width="638" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_4" value="5. OPAC Search, Watermarked Reading &amp; RAG (Contract 14-16)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d6b656;fontColor=#d6b656;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="2266" y="26" width="613" height="268" as="geometry"/>
+        </mxCell>
+        <mxCell id="up_api" value="&lt;b&gt;Staff Upload (.NET API)&lt;/b&gt;&#xa;PDF / EPUB / Scan ZIP&#xa;Magic-byte &amp;amp; ZIP traversal guard&#xa;500 MB cap / multipart" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="114" width="230" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="blobs" value="&lt;b&gt;IBlobStore (/var/lib/ils/blobs)&lt;/b&gt;&#xa;raw/ (immutable, SHA-256, backed up)&#xa;artifacts/ (pipeline JSON/chunks)&#xa;reading/ (1200px WebP, no text layer)" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="354" y="174" width="245" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg_ing" value="&lt;b&gt;PostgreSQL (ils)&lt;/b&gt;&#xa;blob, digital_object (access_level=0),&#xa;ingest_job, ingest_stage_run,&#xa;outbox_message (pipeline.* / search.*)" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="354" y="24" width="245" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="relay" value="&lt;b&gt;.NET Worker Outbox Relay &amp;amp; Orchestrator&lt;/b&gt;&#xa;FOR UPDATE SKIP LOCKED + NOTIFY outbox&#xa;Publisher confirms, 60s reaper,&#xa;back-off retries (1m / 5m / 20m)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="24" width="265" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="rmq" value="&lt;b&gt;RabbitMQ (vhost: ils)&lt;/b&gt;&#xa;ils.jobs -&amp;gt; jobs.{classify,extract,ocr,&#xa;render,chunk,embed,summarize}&#xa;results.pipeline &amp;amp; ils.dlx / dlq.*" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="354" y="24" width="255" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="py_cls" value="&lt;b&gt;classify (pypdfium2)&lt;/b&gt;&#xa;born_digital | scanned | mixed | epub" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="144" width="235" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="py_ext" value="&lt;b&gt;extract OR ocr (25p fan-out)&lt;/b&gt;&#xa;Tesseract 5 (ara+fra+eng) + OpenCV&#xa;+ metadata_proposal candidates" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="334" y="134" width="235" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="rev_gate" value="&lt;b&gt;needs_review Human Gate&lt;/b&gt;&#xa;OCR conf &amp;lt; threshold / &amp;gt;15% page diff&#xa;Staff approve, rescan pages, or reject" style="rhombus;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="644" y="124" width="245" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="rev_rej" value="&lt;b&gt;Rejected / Rescan Pages&lt;/b&gt;&#xa;Re-run OCR on flagged range&#xa;or mark digital_object=rejected" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="974" y="144" width="225" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="py_ren" value="&lt;b&gt;render (WebP) &amp;amp; chunk (400 tok)&lt;/b&gt;&#xa;Deterministic _SUCCESS markers&#xa;Outputs reading/{p}.webp &amp;amp; chunks.jsonl" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="954" y="24" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="py_ai" value="&lt;b&gt;embed &amp;amp; summarize (Phase-Gated)&lt;/b&gt;&#xa;Features:Embeddings / Summaries&#xa;OpenAI-compatible Model Server" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="1294" y="24" width="235" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="es_idx" value="&lt;b&gt;.NET Worker Search Indexer&lt;/b&gt;&#xa;Bulk 500, external_gte (search_version)&#xa;Atomic alias swap + nightly es_drift_check" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="34" width="260" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="es" value="&lt;b&gt;Elasticsearch 9.x (Single Node)&lt;/b&gt;&#xa;notices_v1 (ar/fr/en/std + isbn13 + cote)&#xa;chunks_v1/v2 (access_level + vectors)&#xa;Rebuildable from PostgreSQL + artifacts" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="354" y="24" width="260" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="opac_gw" value="&lt;b&gt;ISearchGateway &amp;amp; Session Limiter&lt;/b&gt;&#xa;Enforces access_level &amp;gt;= clearance&#xa;Per-session bucket (p:{id} / ils_sid)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="24" y="24" width="245" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="reader" value="&lt;b&gt;Watermarked Read-Online&lt;/b&gt;&#xa;SkiaSharp + HarfBuzz (Arabic RTL)&#xa;Diagonal + footer pixel watermark (#req6)&#xa;reading_session daily cap + reading_log" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="334" y="154" width="255" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="rag" value="&lt;b&gt;Rules-First / Hybrid RAG Chatbot&lt;/b&gt;&#xa;Features:Chatbot (default OFF)&#xa;Deterministic PG tools + top-8 chunks&#xa;SSE citations, no PII in prompts" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="344" y="24" width="245" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="write raw/" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="up_api" target="blobs">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1200" y="190"/><mxPoint x="1280" y="190"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="1 tx: job + outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="up_api" target="pg_ing">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1200" y="130"/><mxPoint x="1280" y="130"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="pipeline.* outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="pg_ing" target="relay">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1540" y="130"/><mxPoint x="1540" y="130"/><mxPoint x="1540" y="130"/><mxPoint x="1540" y="130"/><mxPoint x="1540" y="330"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="publish confirmed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d6b656;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="relay" target="rmq">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1550" y="400"/><mxPoint x="1610" y="400"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="jobs.classify" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="rmq" target="py_cls">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1800" y="490"/><mxPoint x="1800" y="580"/><mxPoint x="1800" y="580"/><mxPoint x="1800" y="580"/><mxPoint x="150" y="580"/><mxPoint x="150" y="580"/><mxPoint x="150" y="580"/><mxPoint x="150" y="600"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="extract / ocr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="py_cls" target="py_ext">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="270" y="650"/><mxPoint x="330" y="650"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="quality.json" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d6b656;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="py_ext" target="rev_gate">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="570" y="640"/><mxPoint x="640" y="640"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="approved" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="rev_gate" target="py_ren">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="930" y="600"/><mxPoint x="970" y="600"/><mxPoint x="970" y="600"/><mxPoint x="970" y="600"/><mxPoint x="970" y="580"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="reject / rescan" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="rev_gate" target="rev_rej">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="890" y="650"/><mxPoint x="970" y="650"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="if flag ON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="py_ren" target="py_ai">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1210" y="530"/><mxPoint x="1290" y="530"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="write artifacts/ &amp;amp; reading/" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="py_ren" target="blobs">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1210" y="410"/><mxPoint x="1210" y="240"/><mxPoint x="1210" y="240"/><mxPoint x="1210" y="240"/><mxPoint x="1280" y="240"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="results.pipeline" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d6b656;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="py_ai" target="rmq">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1620" y="530"/><mxPoint x="1710" y="530"/><mxPoint x="1710" y="530"/><mxPoint x="1710" y="530"/><mxPoint x="1710" y="440"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="results.pipeline" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="rmq" target="relay">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1620" y="370"/><mxPoint x="1560" y="370"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="search.* outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="pg_ing" target="es_idx">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1540" y="90"/><mxPoint x="1610" y="90"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="bulk index" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="es_idx" target="es">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1880" y="90"/><mxPoint x="1940" y="90"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="clearance-filtered hits" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="es" target="opac_gw">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2210" y="90"/><mxPoint x="2280" y="90"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="reading/{p}.webp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="blobs" target="reader">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1540" y="240"/><mxPoint x="2590" y="240"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="page budget check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="opac_gw" target="reader">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2410" y="170"/><mxPoint x="2410" y="210"/><mxPoint x="2410" y="210"/><mxPoint x="2410" y="210"/><mxPoint x="2590" y="210"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="top-8 chunks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="opac_gw" target="rag">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2530" y="90"/><mxPoint x="2600" y="90"/></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

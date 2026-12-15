@@ -1,0 +1,136 @@
+<mxfile>
+  <diagram id="autolayout" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="group_0" value="1. Oracle 11g Audit, Fixes &amp; Freeze" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;fontColor=#6c8ebf;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="26" y="6" width="278" height="593" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_1" value="2. Password-Free SCN Extract &amp; Staging" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;fontColor=#82b366;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="6" y="626" width="308" height="303" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_2" value="3. Librarian Reports &amp; Quarantine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d79b00;fontColor=#d79b00;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="16" y="946" width="288" height="313" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_3" value="4. Idempotent Single-Transaction Domain Transforms" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;fontColor=#9673a6;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="306" y="1126" width="288" height="978" as="geometry"/>
+        </mxCell>
+        <mxCell id="group_4" value="5. Loud Verification &amp; Go-Live Gate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d6b656;fontColor=#d6b656;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="276" y="2136" width="288" height="448" as="geometry"/>
+        </mxCell>
+        <mxCell id="ora_db" value="&lt;b&gt;Oracle 11g (MATAOUI)&lt;/b&gt;&#xa;61 Tables in TABLESPACE USERS&#xa;(Live Pascal App)" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="34" y="24" width="210" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="ora_prof" value="&lt;b&gt;oracle/profile_readonly.sql&lt;/b&gt;&#xa;NLS_CHARACTERSET, 61 counts,&#xa;33 FK orphans, dupes, dates/prices&#xa;(ZERO password reads)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="184" width="230" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="ora_fix" value="&lt;b&gt;oracle/fix_apply_01..04.sql&lt;/b&gt;&#xa;ONLINE FK indexes, UQ guards,&#xa;ENABLE NOVALIDATE FKs + Rollbacks" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="344" width="230" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="ora_ro" value="&lt;b&gt;Cutover Freeze (Read-Only)&lt;/b&gt;&#xa;ALTER TABLESPACE USERS READ ONLY&#xa;(Pascal stays read-only 90 days)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="494" width="230" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext_py" value="&lt;b&gt;oracle_extract.py / SQL*Plus CSV&lt;/b&gt;&#xa;Thick-mode 19.x, SET TRANSACTION READ ONLY&#xa;Explicit 61-table column allowlist&#xa;PASSWORD &amp;amp; MOTDEPASSE hard-blocked" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="24" width="260" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg_db" value="&lt;b&gt;PostgreSQL schema: legacy&lt;/b&gt;&#xa;61 Raw Staging Tables&#xa;+ extract_manifest (61/61 count gate)" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="34" y="184" width="240" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="rep_sql" value="&lt;b&gt;migration/reports/&lt;/b&gt;&#xa;6 Librarian CSV Reports:&#xa;orphans, dupes, overflows/2048B,&#xa;dates/prices, ISBNs, acct collisions" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="24" width="240" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="quar" value="&lt;b&gt;legacy.librarian_decision &amp;amp;&#xa;legacy.quarantine_archive&lt;/b&gt;&#xa;DELETE | REPAIR | ARCHIVE_LEGACY&#xa;(Zero silent drops)" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="34" y="194" width="230" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1" value="&lt;b&gt;01_lookups.sql&lt;/b&gt;&#xa;category (letter), states,&#xa;positions, holidays, settings" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="34" y="24" width="210" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="t2" value="&lt;b&gt;02_adherents.sql&lt;/b&gt;&#xa;ils.adherent (adherent_no = card),&#xa;legacy_placeholder (§21.3)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="174" width="225" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="t3" value="&lt;b&gt;03_auth_and_roles.sql&lt;/b&gt;&#xa;ADMIN+UTILISATEUR -&amp;gt; ils.staff&#xa;(school_uid NOT NULL) + staff_role" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="324" width="235" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="t4" value="&lt;b&gt;04_catalog.sql&lt;/b&gt;&#xa;notice (IDs kept, isbn13), copy,&#xa;agents, theses, lists (TERME archived)" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="464" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="t5" value="&lt;b&gt;05_circulation.sql&lt;/b&gt;&#xa;loan (boundary §21.3), reservation,&#xa;independent legacy penalties" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="34" y="604" width="230" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="t6" value="&lt;b&gt;06_acquisition.sql&lt;/b&gt;&#xa;supplier, purchase_order,&#xa;lines (numeric(12,2))" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="34" y="744" width="210" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="t7" value="&lt;b&gt;07_audit_and_sequences.sql&lt;/b&gt;&#xa;Monthly partitioned audit_log&#xa;+ restart all identity sequences" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="34" y="884" width="220" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ils_db" value="&lt;b&gt;PostgreSQL schema: ils&lt;/b&gt;&#xa;54 Tables (ils.staff + ils.adherent)&#xa;No card table; adherent_counter" style="shape=cylinder3;size=14;boundedLbl=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="34" y="24" width="230" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="rec_sql" value="&lt;b&gt;verify/reconcile.sql&lt;/b&gt;&#xa;16-domain zero-delta ledger,&#xa;open loans, penalties, holds,&#xa;staff school_uid &amp;amp; no-card checks" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="24" y="184" width="240" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="fp_gate" value="&lt;b&gt;Double-Run Proof &amp;amp; Sign-Off&lt;/b&gt;&#xa;Run 1 == Run 2 MD5 Digest&#xa;7-Day Paper Log / 3-Day Rollback" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_4">
+          <mxGeometry x="24" y="344" width="230" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="read-only SELECT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#666666;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="ora_db" target="ora_prof">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="120"/><mxPoint x="160" y="180"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="confirms 0 dupes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ora_prof" target="ora_fix">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="280"/><mxPoint x="160" y="340"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="cutover window" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#b85450;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ora_fix" target="ora_ro">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="430"/><mxPoint x="160" y="490"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="single SCN snapshot" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ora_ro" target="ext_py">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="570"/><mxPoint x="160" y="630"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="COPY + row-count check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ext_py" target="leg_db">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="740"/><mxPoint x="160" y="800"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="profile dirty rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="leg_db" target="rep_sql">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="900"/><mxPoint x="160" y="960"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="librarian review" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="rep_sql" target="quar">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="160" y="1060"/><mxPoint x="160" y="1130"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="run_migration.sh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="leg_db" target="t1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="360" y="850"/><mxPoint x="440" y="850"/><mxPoint x="440" y="850"/><mxPoint x="440" y="850"/><mxPoint x="440" y="1140"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="quarantine / repair" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d79b00;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="quar" target="t2">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="340" y="1220"/><mxPoint x="410" y="1220"/><mxPoint x="410" y="1220"/><mxPoint x="410" y="1220"/><mxPoint x="410" y="1290"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="t1" target="t2">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="480" y="1220"/><mxPoint x="480" y="1290"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="t2" target="t3">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="1370"/><mxPoint x="450" y="1430"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="t3" target="t4">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="1520"/><mxPoint x="450" y="1580"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6c8ebf;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="t4" target="t5">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="1660"/><mxPoint x="450" y="1720"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="t5" target="t6">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="1800"/><mxPoint x="450" y="1860"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#9673a6;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="t6" target="t7">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="1940"/><mxPoint x="450" y="2000"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="all 7 tx committed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="t7" target="ils_db">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="440" y="2080"/><mxPoint x="440" y="2150"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="assert 0 unexplained" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d6b656;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="ils_db" target="rec_sql">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="420" y="2250"/><mxPoint x="420" y="2310"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="accounted rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#d6b656;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;" edge="1" parent="1" source="quar" target="rec_sql">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="1230"/><mxPoint x="300" y="1230"/><mxPoint x="300" y="1230"/><mxPoint x="300" y="1230"/><mxPoint x="300" y="2310"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="pass twice in a row" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#82b366;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1" source="rec_sql" target="fp_gate">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="420" y="2410"/><mxPoint x="420" y="2470"/></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
