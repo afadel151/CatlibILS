@@ -24,21 +24,21 @@ SELECT * FROM (
 
   UNION ALL
   -- People (current holders: 1 person with adherent_no per distinct normalized ADHERENT)
-  SELECT '02_adherent_active_people',
+  SELECT '02_adherents',
          (SELECT COUNT(*) FROM legacy.adherent),
-         (SELECT COUNT(*) FROM ils.person p WHERE p.kind = 'person' AND p.adherent_no IS NOT NULL),
+         (SELECT COUNT(*) FROM ils.adherent p WHERE p.kind = 'adherent' AND p.adherent_no IS NOT NULL),
          0::bigint,
          (SELECT COUNT(*) FROM legacy.adherent)
-           - (SELECT COUNT(*) FROM ils.person p WHERE p.kind = 'person' AND p.adherent_no IS NOT NULL)
+           - (SELECT COUNT(*) FROM ils.adherent p WHERE p.kind = 'adherent' AND p.adherent_no IS NOT NULL)
 
   UNION ALL
   -- Staff accounts (ADMIN + UTILISATEUR -> person WHERE school_uid IS NOT NULL, accounting for dual overlap & case collision)
   SELECT '03_staff_accounts',
          (SELECT COUNT(*) FROM legacy.admin) + (SELECT COUNT(*) FROM legacy.utilisateur),
-         (SELECT COUNT(*) FROM ils.person WHERE school_uid IS NOT NULL),
+         (SELECT COUNT(*) FROM ils.staff),
          (SELECT COUNT(*) FROM legacy.quarantine_archive WHERE issue_code IN ('DUAL_ADMIN_UTILISATEUR_ACCOUNT', 'INTRA_UTILISATEUR_CASE_COLLISION')),
          ((SELECT COUNT(*) FROM legacy.admin) + (SELECT COUNT(*) FROM legacy.utilisateur))
-           - (SELECT COUNT(*) FROM ils.person WHERE school_uid IS NOT NULL)
+           - (SELECT COUNT(*) FROM ils.staff)
            - (SELECT COUNT(*) FROM legacy.quarantine_archive WHERE issue_code IN ('DUAL_ADMIN_UTILISATEUR_ACCOUNT', 'INTRA_UTILISATEUR_CASE_COLLISION'))
 
   UNION ALL
@@ -208,25 +208,25 @@ BEGIN
 
   -- D. Open loans per person check (Contract 21.4)
   WITH expected_open AS (
-    SELECT person_id, COUNT(*) AS cnt
+    SELECT adherent_id, COUNT(*) AS cnt
     FROM (
-      SELECT mp.target_id AS person_id,
+      SELECT mp.target_id AS adherent_id,
              ROW_NUMBER() OVER (PARTITION BY mc.target_id ORDER BY p.date_pret DESC, upper(btrim(p.id_adherent))) AS rn
       FROM legacy.pret p
       JOIN legacy.id_map mp ON mp.domain = 'adherent_person' AND mp.source_key = upper(btrim(p.id_adherent))
       JOIN legacy.id_map mc ON mc.domain = 'copy'            AND mc.source_key = btrim(p.id_exemplaire)
     ) x WHERE rn = 1
-    GROUP BY person_id
+    GROUP BY adherent_id
   ),
   actual_open AS (
-    SELECT person_id, COUNT(*) AS cnt
+    SELECT adherent_id, COUNT(*) AS cnt
     FROM ils.loan
     WHERE returned_at IS NULL
-    GROUP BY person_id
+    GROUP BY adherent_id
   )
   SELECT COUNT(*) INTO v_bad_cnt
   FROM expected_open e
-  FULL OUTER JOIN actual_open a USING (person_id)
+  FULL OUTER JOIN actual_open a USING (adherent_id)
   WHERE COALESCE(e.cnt, 0) <> COALESCE(a.cnt, 0);
 
   IF v_bad_cnt > 0 THEN
@@ -235,22 +235,22 @@ BEGIN
 
   -- E. Active penalties per person check (Contract 21.4)
   WITH expected_pen AS (
-    SELECT mp.target_id AS person_id, COUNT(*) AS cnt
+    SELECT mp.target_id AS adherent_id, COUNT(*) AS cnt
     FROM legacy.penalite_adherent pa
     JOIN legacy.id_map mp ON mp.domain = 'adherent_person' AND mp.source_key = upper(btrim(pa.id_adherent))
     WHERE COALESCE(pa.nombre_jours_penalite, 0) > 0
     GROUP BY mp.target_id
   ),
   actual_pen AS (
-    SELECT p.person_id, COUNT(*) AS cnt
+    SELECT p.adherent_id, COUNT(*) AS cnt
     FROM ils.penalty p
     JOIN legacy.id_map m ON m.domain = 'penalty' AND m.target_id = p.id AND m.source_key LIKE 'active|%'
     WHERE p.revoked_at IS NULL
-    GROUP BY p.person_id
+    GROUP BY p.adherent_id
   )
   SELECT COUNT(*) INTO v_bad_cnt
   FROM expected_pen e
-  FULL OUTER JOIN actual_pen a USING (person_id)
+  FULL OUTER JOIN actual_pen a USING (adherent_id)
   WHERE COALESCE(e.cnt, 0) <> COALESCE(a.cnt, 0);
 
   IF v_bad_cnt > 0 THEN
@@ -293,10 +293,10 @@ BEGIN
   )
   SELECT COUNT(*) INTO v_bad_cnt
   FROM ils.loan l
-  JOIN ils.person p ON p.id = l.person_id
+  JOIN ils.adherent p ON p.id = l.adherent_id
   LEFT JOIN boundary b ON b.card_code = p.legacy_code
   WHERE l.returned_at IS NOT NULL
-    AND p.kind = 'person' AND p.legacy_code IS NOT NULL
+    AND p.kind = 'adherent' AND p.legacy_code IS NOT NULL
     AND (b.holder_since IS NULL OR l.loaned_at < b.holder_since);
 
   IF v_bad_cnt > 0 THEN
@@ -333,11 +333,11 @@ BEGIN
   END IF;
 
   -- I. Identity & OPAC onboarding invariants:
-  --    1) Every staff user (in person_role) MUST have school_uid IS NOT NULL (registered in school auth server).
+  --    1) Every staff user (in staff_role) MUST have school_uid IS NOT NULL (enforced by ils.staff NOT NULL).
   --    2) Adherents without school_uid CAN hold an adherent_no, open loans, and waiting reservations at the desk.
   SELECT COUNT(*) INTO v_bad_cnt
-  FROM ils.person_role pr
-  JOIN ils.person p ON p.id = pr.person_id
+  FROM ils.staff_role sr
+  JOIN ils.staff p ON p.id = sr.staff_id
   WHERE p.school_uid IS NULL;
 
   IF v_bad_cnt > 0 THEN
@@ -353,14 +353,14 @@ BEGIN
   END IF;
 
   SELECT COUNT(*) INTO v_bad_cnt
-  FROM ils.person p
-  WHERE p.kind = 'person' AND p.category_id IS NOT NULL AND p.adherent_no IS NULL;
+  FROM ils.adherent p
+  WHERE p.kind = 'adherent' AND p.category_id IS NOT NULL AND p.adherent_no IS NULL;
   IF v_bad_cnt > 0 THEN
     RAISE EXCEPTION 'ADHERENT ID CHECK FAILED: % categorised person(s) without adherent_no!', v_bad_cnt;
   END IF;
 
   SELECT COUNT(*) INTO v_bad_cnt
-  FROM ils.person p
+  FROM ils.adherent p
   JOIN ils.adherent_counter c
     ON c.letter = split_part(p.adherent_no, '-', 1)
    AND c.year::text = split_part(p.adherent_no, '-', 2)

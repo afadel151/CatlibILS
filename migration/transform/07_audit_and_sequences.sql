@@ -41,9 +41,9 @@ SELECT
   to_jsonb(h),
   'REPAIR',
   'REPAIR',
-  format('Audit row references deleted ADMIN "%s"; migrated with actor_person_id=NULL and raw admin in after JSON', h.id_admin)
+  format('Audit row references deleted ADMIN "%s"; migrated with actor_staff_id=NULL and raw admin in after JSON', h.id_admin)
 FROM legacy.historique_auth h
-WHERE NOT EXISTS (SELECT 1 FROM ils.person p WHERE lower(p.school_uid) = lower(btrim(h.id_admin)))
+WHERE NOT EXISTS (SELECT 1 FROM ils.staff p WHERE lower(p.school_uid) = lower(btrim(h.id_admin)))
 ON CONFLICT (issue_code, source_table, source_key) DO UPDATE
 SET raw_payload = EXCLUDED.raw_payload, applied_action = EXCLUDED.applied_action;
 
@@ -57,7 +57,7 @@ BEGIN
     SELECT DISTINCT ON (lower(btrim(h.id_admin)), h.date_operation, upper(btrim(h.id_adherent)))
       lower(btrim(h.id_admin)) || '|' || to_char(h.date_operation, 'YYYY-MM-DD HH24:MI:SS.US') || '|' || upper(btrim(h.id_adherent)) AS src_key,
       (h.date_operation AT TIME ZONE 'Africa/Algiers') AS at_ts,
-      actor.id AS actor_person_id,
+      actor.id AS actor_staff_id,
       COALESCE(aa.id, aa_fallback.id) AS action_id,
       COALESCE(aa.code, aa_fallback.code) AS action_code,
       COALESCE(mp_adh.target_id::text, upper(btrim(h.id_adherent))) AS entity_id,
@@ -68,7 +68,7 @@ BEGIN
         'legacy_type_operation', h.id_type_operation
       ) AS after_payload
     FROM legacy.historique_auth h
-    LEFT JOIN ils.person actor ON lower(actor.school_uid) = lower(btrim(h.id_admin))
+    LEFT JOIN ils.staff actor ON lower(actor.school_uid) = lower(btrim(h.id_admin))
     LEFT JOIN ils.audit_action aa ON aa.legacy_op_id = h.id_type_operation::bigint
     CROSS JOIN (SELECT id, code FROM ils.audit_action WHERE code = 'legacy.unknown_operation') aa_fallback
     LEFT JOIN legacy.id_map mp_adh ON mp_adh.domain = 'adherent_person' AND mp_adh.source_key = upper(btrim(h.id_adherent))
@@ -82,10 +82,10 @@ BEGIN
 
     IF v_audit_id IS NULL THEN
       INSERT INTO ils.audit_log (
-        at, actor_person_id, action_id, action, entity_type, entity_id, after
+        at, actor_staff_id, action_id, action, entity_type, entity_id, after
       ) VALUES (
-        rec.at_ts, rec.actor_person_id, rec.action_id, rec.action_code,
-        'person', rec.entity_id, rec.after_payload
+        rec.at_ts, rec.actor_staff_id, rec.action_id, rec.action_code,
+        'adherent', rec.entity_id, rec.after_payload
       )
       RETURNING id INTO v_audit_id;
 

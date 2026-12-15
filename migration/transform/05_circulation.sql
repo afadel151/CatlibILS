@@ -104,7 +104,7 @@ BEGIN
     WITH ranked_open AS (
       SELECT
         upper(btrim(p.id_adherent)) || '|' || btrim(p.id_exemplaire) || '|' || to_char(p.date_pret, 'YYYY-MM-DD HH24:MI:SS') AS src_key,
-        mp.target_id AS person_id,
+        mp.target_id AS adherent_id,
         mc.target_id AS copy_id,
         (p.date_pret AT TIME ZONE 'Africa/Algiers') AS loaned_at,
         COALESCE(cat.loan_days, 15) AS loan_days,
@@ -115,7 +115,7 @@ BEGIN
       FROM legacy.pret p
       JOIN legacy.id_map mp ON mp.domain = 'adherent_person' AND mp.source_key = upper(btrim(p.id_adherent))
       JOIN legacy.id_map mc ON mc.domain = 'copy'            AND mc.source_key = btrim(p.id_exemplaire)
-      JOIN ils.person per   ON per.id = mp.target_id
+      JOIN ils.adherent per   ON per.id = mp.target_id
       LEFT JOIN ils.category cat ON cat.id = per.category_id
     )
     SELECT * FROM ranked_open WHERE rn = 1 ORDER BY src_key
@@ -124,10 +124,10 @@ BEGIN
 
     IF v_loan_id IS NULL THEN
       INSERT INTO ils.loan (
-        person_id, copy_id, loaned_at, due_on, loan_days, renewals,
+        adherent_id, copy_id, loaned_at, due_on, loan_days, renewals,
         returned_at, late_days, legacy_etat_duree
       ) VALUES (
-        rec.person_id, rec.copy_id, rec.loaned_at, rec.due_on, rec.loan_days, rec.renewals,
+        rec.adherent_id, rec.copy_id, rec.loaned_at, rec.due_on, rec.loan_days, rec.renewals,
         NULL, NULL, rec.legacy_etat_duree
       )
       RETURNING id INTO v_loan_id;
@@ -136,7 +136,7 @@ BEGIN
       VALUES ('open_loan', rec.src_key, v_loan_id);
     ELSE
       UPDATE ils.loan
-      SET person_id         = rec.person_id,
+      SET adherent_id         = rec.adherent_id,
           copy_id           = rec.copy_id,
           loaned_at         = rec.loaned_at,
           due_on            = rec.due_on,
@@ -238,7 +238,7 @@ BEGIN
         WHEN b.holder_since IS NOT NULL AND (dh.date_pret AT TIME ZONE 'Africa/Algiers') >= b.holder_since
           THEN mp_cur.target_id
         ELSE mp_ph.target_id
-      END AS attributed_person_id,
+      END AS attributed_adherent_id,
       mc.target_id AS copy_id,
       (dh.date_pret AT TIME ZONE 'Africa/Algiers') AS loaned_at,
       (dh.date_retour AT TIME ZONE 'Africa/Algiers') AS returned_at,
@@ -247,7 +247,7 @@ BEGIN
     FROM dedup_hist dh
     JOIN legacy.id_map mp_cur ON mp_cur.domain = 'adherent_person' AND mp_cur.source_key = dh.norm_code
     JOIN legacy.id_map mc     ON mc.domain = 'copy'                AND mc.source_key = dh.barcode
-    JOIN ils.person cur_per   ON cur_per.id = mp_cur.target_id
+    JOIN ils.adherent cur_per   ON cur_per.id = mp_cur.target_id
     LEFT JOIN ils.category cat ON cat.id = cur_per.category_id
     LEFT JOIN tmp_circ_boundary b ON b.card_code = dh.norm_code
     LEFT JOIN legacy.id_map mp_ph ON mp_ph.domain = 'placeholder_person' AND mp_ph.source_key = dh.norm_code
@@ -259,10 +259,10 @@ BEGIN
 
     IF v_loan_id IS NULL THEN
       INSERT INTO ils.loan (
-        person_id, copy_id, loaned_at, due_on, loan_days, renewals,
+        adherent_id, copy_id, loaned_at, due_on, loan_days, renewals,
         returned_at, late_days
       ) VALUES (
-        rec.attributed_person_id,
+        rec.attributed_adherent_id,
         rec.copy_id,
         rec.loaned_at,
         rec.due_on,
@@ -277,7 +277,7 @@ BEGIN
       VALUES ('closed_loan', rec.src_key, v_loan_id);
     ELSE
       UPDATE ils.loan
-      SET person_id   = rec.attributed_person_id,
+      SET adherent_id   = rec.attributed_adherent_id,
           copy_id     = rec.copy_id,
           loaned_at   = rec.loaned_at,
           due_on      = rec.due_on,
@@ -323,7 +323,7 @@ BEGIN
   FOR rec IN (
     SELECT DISTINCT ON (mp.target_id, n.id)
       mp.target_id || '|' || n.id AS src_key,
-      mp.target_id AS person_id,
+      mp.target_id AS adherent_id,
       n.id AS notice_id,
       (r.heure_reservation AT TIME ZONE 'Africa/Algiers') AS created_at
     FROM legacy.reservation r
@@ -335,8 +335,8 @@ BEGIN
     SELECT target_id INTO v_res_id FROM legacy.id_map WHERE domain = 'reservation' AND source_key = rec.src_key;
 
     IF v_res_id IS NULL THEN
-      INSERT INTO ils.reservation (person_id, notice_id, created_at, state)
-      VALUES (rec.person_id, rec.notice_id, rec.created_at, 'waiting')
+      INSERT INTO ils.reservation (adherent_id, notice_id, created_at, state)
+      VALUES (rec.adherent_id, rec.notice_id, rec.created_at, 'waiting')
       RETURNING id INTO v_res_id;
 
       INSERT INTO legacy.id_map (domain, source_key, target_id)
@@ -423,13 +423,13 @@ BEGIN
       -- Active penalties always belong to the current holder
       SELECT
         'active|' || upper(btrim(pa.id_adherent)) || '|' || to_char(pa.date_penalite, 'YYYY-MM-DD') AS src_key,
-        mp_cur.target_id AS person_id,
+        mp_cur.target_id AS adherent_id,
         COALESCE(cat.penalty_days_per_late_day, 7) AS mult,
         pa.nombre_jours_penalite::integer AS penalty_days,
         pa.date_penalite::date AS starts_on
       FROM legacy.penalite_adherent pa
       JOIN legacy.id_map mp_cur ON mp_cur.domain = 'adherent_person' AND mp_cur.source_key = upper(btrim(pa.id_adherent))
-      JOIN ils.person cur_per   ON cur_per.id = mp_cur.target_id
+      JOIN ils.adherent cur_per   ON cur_per.id = mp_cur.target_id
       LEFT JOIN ils.category cat ON cat.id = cur_per.category_id
       WHERE COALESCE(pa.nombre_jours_penalite, 0) > 0
 
@@ -442,7 +442,7 @@ BEGIN
           WHEN b.holder_since IS NOT NULL AND (h.pen_ts AT TIME ZONE 'Africa/Algiers') >= b.holder_since
             THEN mp_cur.target_id
           ELSE mp_ph.target_id
-        END AS person_id,
+        END AS adherent_id,
         COALESCE(cat.penalty_days_per_late_day, 7) AS mult,
         h.pen_days AS penalty_days,
         h.pen_date AS starts_on
@@ -460,14 +460,14 @@ BEGIN
         WHERE COALESCE(nombre_jours_penalite, 0) > 0
       ) h
       JOIN legacy.id_map mp_cur ON mp_cur.domain = 'adherent_person' AND mp_cur.source_key = h.norm_code
-      JOIN ils.person cur_per   ON cur_per.id = mp_cur.target_id
+      JOIN ils.adherent cur_per   ON cur_per.id = mp_cur.target_id
       LEFT JOIN ils.category cat ON cat.id = cur_per.category_id
       LEFT JOIN tmp_circ_boundary b ON b.card_code = h.norm_code
       LEFT JOIN legacy.id_map mp_ph ON mp_ph.domain = 'placeholder_person' AND mp_ph.source_key = h.norm_code
     )
     SELECT
       src_key,
-      person_id,
+      adherent_id,
       GREATEST(1, CEIL(penalty_days::numeric / GREATEST(mult, 1))::integer) AS late_days,
       mult AS days_per_late_day,
       penalty_days,
@@ -480,10 +480,10 @@ BEGIN
 
     IF v_pen_id IS NULL THEN
       INSERT INTO ils.penalty (
-        person_id, loan_id, late_days, days_per_late_day, penalty_days,
+        adherent_id, loan_id, late_days, days_per_late_day, penalty_days,
         starts_on, ends_on, source
       ) VALUES (
-        rec.person_id, NULL, rec.late_days, rec.days_per_late_day, rec.penalty_days,
+        rec.adherent_id, NULL, rec.late_days, rec.days_per_late_day, rec.penalty_days,
         rec.starts_on, rec.ends_on, 'legacy'
       )
       RETURNING id INTO v_pen_id;
@@ -492,7 +492,7 @@ BEGIN
       VALUES ('penalty', rec.src_key, v_pen_id);
     ELSE
       UPDATE ils.penalty
-      SET person_id         = rec.person_id,
+      SET adherent_id         = rec.adherent_id,
           late_days         = rec.late_days,
           days_per_late_day = rec.days_per_late_day,
           penalty_days      = rec.penalty_days,

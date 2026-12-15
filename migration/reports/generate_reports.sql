@@ -144,7 +144,7 @@ WHERE NOT EXISTS (SELECT 1 FROM legacy.commande c WHERE btrim(c.num_commande) = 
 UNION ALL
 SELECT 'ORPHAN_HIST_AUTH_ADMIN', 'historique_auth',
        (id_admin || '|' || to_char(date_operation, 'YYYY-MM-DD HH24:MI:SS') || '|' || id_adherent),
-       format('Audit event references deleted admin=%s (migrated with actor_person_id=NULL, raw actor in JSON)', id_admin),
+       format('Audit event references deleted admin=%s (migrated with actor_staff_id=NULL, raw actor in JSON)', id_admin),
        'REPAIR',
        'Audit row preserved with raw legacy admin code in after JSON payload'
 FROM legacy.historique_auth h

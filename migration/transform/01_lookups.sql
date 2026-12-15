@@ -57,12 +57,12 @@ SET label                     = EXCLUDED.label,
 -- 2. Person states (from ETAT_ADHERENT + fallback state 0 for NULL/orphan legacy states)
 -- Why state 0 has can_borrow = false: a patron with a corrupt/missing legacy state
 -- must never gain borrowing privileges until staff inspect their profile at the desk.
-INSERT INTO ils.person_state (id, code, label, can_borrow)
+INSERT INTO ils.adherent_state (id, code, label, can_borrow)
 VALUES (0, 'legacy_unverified', 'Etat inconnu (a verifier au guichet)', false)
 ON CONFLICT (id) DO UPDATE
 SET code = EXCLUDED.code, label = EXCLUDED.label, can_borrow = EXCLUDED.can_borrow;
 
-INSERT INTO ils.person_state (id, code, label, can_borrow)
+INSERT INTO ils.adherent_state (id, code, label, can_borrow)
 SELECT
   e.id_etat,
   CASE
@@ -81,7 +81,7 @@ SET code       = EXCLUDED.code,
     can_borrow = EXCLUDED.can_borrow;
 
 -- 3. Person positions (from POSITION)
-INSERT INTO ils.person_position (id, label)
+INSERT INTO ils.adherent_position (id, label)
 SELECT
   p.id_position::integer,
   COALESCE(NULLIF(btrim(p.libelle_position), ''), 'Position ' || p.id_position::integer::text)

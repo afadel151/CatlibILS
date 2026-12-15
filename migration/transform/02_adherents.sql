@@ -1,6 +1,6 @@
 -- ============================================================================
--- migration/transform/02_people.sql
--- Domain 2: People (`ils.person`; adherent id == card number in `adherent_no`) and
+-- migration/transform/02_adherents.sql
+-- Domain 2: Adherents (`ils.adherent`; adherent id == card number in `adherent_no`) and
 -- `legacy_placeholder` Persons/Retired Cards for Unattributed History (21.3).
 -- One transaction, strictly idempotent via `legacy.id_map`.
 -- ============================================================================
@@ -23,9 +23,9 @@ SELECT
 FROM legacy.adherent a
 WHERE a.id_categorie IS NULL
    OR NOT EXISTS (SELECT 1 FROM ils.category c WHERE c.id = btrim(a.id_categorie))
-   OR (a.id_position IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ils.person_position p WHERE p.id = a.id_position::integer))
+   OR (a.id_position IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ils.adherent_position p WHERE p.id = a.id_position::integer))
    OR a.etat_adherent IS NULL
-   OR NOT EXISTS (SELECT 1 FROM ils.person_state s WHERE s.id = a.etat_adherent::integer AND s.id <> 0)
+   OR NOT EXISTS (SELECT 1 FROM ils.adherent_state s WHERE s.id = a.etat_adherent::integer AND s.id <> 0)
 ON CONFLICT (issue_code, source_table, source_key) DO UPDATE
 SET raw_payload = EXCLUDED.raw_payload,
     applied_action = EXCLUDED.applied_action,
@@ -42,12 +42,12 @@ JOIN legacy.operation o ON o.id_operation = h.id_type_operation::bigint
 WHERE upper(o.operation) LIKE '%CREATION%ADHERENT%'
 GROUP BY upper(btrim(h.id_adherent));
 
--- 3. Upsert current holders into `ils.person`. Their legacy card code is kept as
+-- 3. Upsert current holders into `ils.adherent`. Their legacy card code is kept as
 -- `adherent_no` (physical cards stay valid); new adherents get E-2026-0001 style ids.
 DO $$
 DECLARE
   rec record;
-  v_person_id bigint;
+  v_adherent_id bigint;
 BEGIN
   FOR rec IN (
     SELECT DISTINCT ON (upper(btrim(a.id_adherent)))
@@ -60,11 +60,11 @@ BEGIN
       COALESCE(b.holder_since, '2026-01-01 00:00:00+01'::timestamptz) AS valid_from
     FROM legacy.adherent a
     LEFT JOIN ils.category c ON c.id = btrim(a.id_categorie)
-    LEFT JOIN ils.person_position pos
+    LEFT JOIN ils.adherent_position pos
       ON a.id_position IS NOT NULL
      AND a.id_position = trunc(a.id_position)
      AND pos.id = a.id_position::integer
-    LEFT JOIN ils.person_state st
+    LEFT JOIN ils.adherent_state st
       ON a.etat_adherent IS NOT NULL
      AND a.etat_adherent = trunc(a.etat_adherent)
      AND st.id = a.etat_adherent::integer
@@ -73,31 +73,31 @@ BEGIN
     WHERE a.id_adherent IS NOT NULL AND btrim(a.id_adherent) <> ''
     ORDER BY upper(btrim(a.id_adherent)), a.id_adherent
   ) LOOP
-    SELECT target_id INTO v_person_id
+    SELECT target_id INTO v_adherent_id
     FROM legacy.id_map
     WHERE domain = 'adherent_person' AND source_key = rec.norm_code;
 
-    IF v_person_id IS NULL THEN
-      INSERT INTO ils.person (
+    IF v_adherent_id IS NULL THEN
+      INSERT INTO ils.adherent (
         kind, adherent_no, legacy_code, last_name, first_name,
         category_id, position_id, state_id, created_at
       ) VALUES (
-        'person', rec.norm_code, rec.norm_code, rec.last_name, rec.first_name,
+        'adherent', rec.norm_code, rec.norm_code, rec.last_name, rec.first_name,
         rec.valid_category_id, rec.valid_position_id, rec.valid_state_id, rec.valid_from
       )
-      RETURNING id INTO v_person_id;
+      RETURNING id INTO v_adherent_id;
 
       INSERT INTO legacy.id_map (domain, source_key, target_id)
-      VALUES ('adherent_person', rec.norm_code, v_person_id);
+      VALUES ('adherent_person', rec.norm_code, v_adherent_id);
     ELSE
-      UPDATE ils.person
+      UPDATE ils.adherent
       SET last_name   = rec.last_name,
           first_name  = rec.first_name,
           category_id = rec.valid_category_id,
           position_id = rec.valid_position_id,
           state_id    = rec.valid_state_id,
           updated_at  = now()
-      WHERE id = v_person_id;
+      WHERE id = v_adherent_id;
     END IF;
   END LOOP;
 END
@@ -144,7 +144,7 @@ BEGIN
     WHERE domain = 'placeholder_person' AND source_key = rec.norm_code;
 
     IF v_placeholder_id IS NULL THEN
-      INSERT INTO ils.person (
+      INSERT INTO ils.adherent (
         kind, legacy_code, last_name, first_name, state_id
       ) VALUES (
         'legacy_placeholder', rec.norm_code, 'LEGACY', rec.norm_code, 0
@@ -154,7 +154,7 @@ BEGIN
       INSERT INTO legacy.id_map (domain, source_key, target_id)
       VALUES ('placeholder_person', rec.norm_code, v_placeholder_id);
     ELSE
-      UPDATE ils.person
+      UPDATE ils.adherent
       SET last_name  = 'LEGACY',
           first_name = rec.norm_code,
           state_id   = 0,

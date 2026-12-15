@@ -48,13 +48,14 @@ if [[ "${MODE}" == "--fingerprint" ]]; then
   run_sql_cmd "
     WITH tbl_hashes AS (
       SELECT 'category' AS t, COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') AS h FROM ils.category t UNION ALL
-      SELECT 'person_state', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') FROM ils.person_state t UNION ALL
-      SELECT 'person_position', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') FROM ils.person_position t UNION ALL
+      SELECT 'adherent_state', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') FROM ils.adherent_state t UNION ALL
+      SELECT 'adherent_position', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') FROM ils.adherent_position t UNION ALL
       SELECT 'holiday', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY date)), 'empty') FROM ils.holiday t UNION ALL
       SELECT 'setting', COUNT(*)::text || ':' || COALESCE(md5(string_agg(key || '=' || value::text, '|' ORDER BY key)), 'empty') FROM ils.setting UNION ALL
-      SELECT 'person', COUNT(*)::text || ':' || COALESCE(md5(string_agg((to_jsonb(t) - 'updated_at' - 'created_at')::text, '|' ORDER BY id)), 'empty') FROM ils.person t UNION ALL
+      SELECT 'adherent', COUNT(*)::text || ':' || COALESCE(md5(string_agg((to_jsonb(t) - 'updated_at' - 'created_at')::text, '|' ORDER BY id)), 'empty') FROM ils.adherent t UNION ALL
+      SELECT 'staff', COUNT(*)::text || ':' || COALESCE(md5(string_agg((to_jsonb(t) - 'updated_at' - 'created_at')::text, '|' ORDER BY id)), 'empty') FROM ils.staff t UNION ALL
       SELECT 'app_role', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') FROM ils.app_role t UNION ALL
-      SELECT 'person_role', COUNT(*)::text || ':' || COALESCE(md5(string_agg(person_id || ':' || role_id, '|' ORDER BY person_id, role_id)), 'empty') FROM ils.person_role UNION ALL
+      SELECT 'staff_role', COUNT(*)::text || ':' || COALESCE(md5(string_agg(staff_id || ':' || role_id, '|' ORDER BY staff_id, role_id)), 'empty') FROM ils.staff_role UNION ALL
       SELECT 'notice', COUNT(*)::text || ':' || COALESCE(md5(string_agg((to_jsonb(t) - 'updated_at' - 'created_at')::text, '|' ORDER BY id)), 'empty') FROM ils.notice t UNION ALL
       SELECT 'copy', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') FROM ils.copy t UNION ALL
       SELECT 'agent', COUNT(*)::text || ':' || COALESCE(md5(string_agg((t.*)::text, '|' ORDER BY id)), 'empty') FROM ils.agent t UNION ALL
@@ -88,7 +89,7 @@ run_sql_file "${SCRIPT_DIR}/reports/generate_reports.sql"
 
 for step in \
   "${SCRIPT_DIR}/transform/01_lookups.sql" \
-  "${SCRIPT_DIR}/transform/02_people.sql" \
+  "${SCRIPT_DIR}/transform/02_adherents.sql" \
   "${SCRIPT_DIR}/transform/03_auth_and_roles.sql" \
   "${SCRIPT_DIR}/transform/04_catalog.sql" \
   "${SCRIPT_DIR}/transform/05_circulation.sql" \
