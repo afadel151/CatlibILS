@@ -24,7 +24,7 @@ Aligned with `ILS Architecture Contract v1.0.pdf` (§20, §21.4–21.6) and `.ag
 1. Refresh the test PostgreSQL instance from a fresh Oracle snapshot and re-run `./migration/run_migration.sh --run` twice consecutively to confirm `0` unexplained differences and identical `--fingerprint` digests.
 2. **Mandatory backup drill (§11.4, §21.6):** Run `pg_dump -Fc` on the migrated PostgreSQL database, restore into a scratch database, and run `migration/verify/reconcile.sql` on the restored copy.
 3. Enter verified production rules in the Admin UI / `ils.setting` & `ils.category` & `ils.holiday` (loan days, quotas, penalty multipliers, weekend days, academic holidays).
-4. Train circulation and cataloging staff on the Nuxt Staff app against the migrated test environment — including desk loans/reservations by `card.code` for adherents without a `school_uid`, and the OPAC onboarding desk flow (after an adherent gets an account created at the school auth desk, library staff verify the adherent and link their `school_uid` [= `compteUtilisateur`] onto their existing `ils.person` profile).
+4. Train circulation and cataloging staff on the Nuxt Staff app against the migrated test environment — including desk loans/reservations by `adherent_no` (the card number, generated as `<CATEGORY_LETTER>-<CREATION_YEAR>-<4-DIGIT>` for new adherents and never reused) for adherents without a `school_uid`, and the OPAC onboarding desk flow (after an adherent gets an account created at the school auth desk, library staff verify the adherent and link their `school_uid` [= `compteUtilisateur`] onto their existing `ils.adherent` profile).
 
 ### T-1 Day: Freeze Announcement
 - Announce the circulation & cataloging freeze window to students, faculty, and library staff.
@@ -89,7 +89,7 @@ ALTER TABLESPACE "USERS" READ ONLY;
 - [ ] **Zero unexplained differences:** `reconcile.sql` exited `0` with `unexplained_delta = 0` across all 16 domain checks, open loans per person, active penalties per person, waiting reservations per notice, and field-by-field samples.
 - [ ] **Idempotency verified:** `cutover_fp_1.txt` and `cutover_fp_2.txt` have `0` diff lines.
 - [ ] **Identity sequences above max:** Verified by `reconcile.sql` Check I; test creating and rolling back one new transaction in staging/smoke check.
-- [ ] **School Auth & Photo proxy live:** One real staff member (`ADMIN` + `CIRCULATION`) and one student successfully complete login and card lookup (`/api/circulation/card/{code}`).
+- [ ] **School Auth & Photo proxy live:** One real staff member (`ADMIN` + `CIRCULATION`) and one student successfully complete login and desk lookup by `adherent_no`.
 - [ ] **Backups active:** Nightly `pg_dump` + WAL archiving enabled and verified; **7-day paper loan log** placed at the circulation desk.
 - [ ] **Circulation Lead Sign-Off:** Head librarian spot-checked 10 open loans, 5 active penalties, and 10 notices (Arabic & French) in the Staff UI and signed off.
 
