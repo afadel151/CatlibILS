@@ -4,101 +4,110 @@
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <mxCell id="group_0" value="6. Append-Only Monthly Audit &amp; Transactional Outbox" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d79b00;fontColor=#d79b00;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="26" y="816" width="1118" height="288" as="geometry"/>
+        <mxCell id="group_0" value="2a. Adherents (adherent_no = Card, Nullable school_uid)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d79b00;fontColor=#d79b00;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="6" y="896" width="878" height="668" as="geometry"/>
         </mxCell>
-        <mxCell id="group_1" value="2. Identity, Cards &amp; Delegated School Auth (school_uid == compteUtilisateur)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;fontColor=#82b366;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="6" y="6" width="1177" height="761" as="geometry"/>
+        <mxCell id="group_1" value="6. Append-Only Monthly Audit &amp; Transactional Outbox" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;fontColor=#9673a6;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="56" y="576" width="1168" height="288" as="geometry"/>
         </mxCell>
         <mxCell id="group_2" value="1. Reference Lookups &amp; Settings" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;fontColor=#6c8ebf;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
-          <mxGeometry x="1216" y="286" width="310" height="475" as="geometry"/>
+          <mxGeometry x="916" y="876" width="310" height="483" as="geometry"/>
         </mxCell>
-        <mxCell id="category" value="&lt;b&gt;ils.category&lt;/b&gt;&#xa;──────────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: text&#xa;label: text&#xa;max_loans: integer&#xa;loan_days: integer&#xa;penalty_days_per_late_day: integer" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_2">
-          <mxGeometry x="24" y="24" width="262" height="138" as="geometry"/>
+        <mxCell id="group_3" value="2b. Staff &amp; RBAC (Mandatory school_uid == compteUtilisateur)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;fontColor=#82b366;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="526" y="6" width="707" height="561" as="geometry"/>
         </mxCell>
-        <mxCell id="person_state" value="&lt;b&gt;ils.person_state&lt;/b&gt;&#xa;──────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: integer&#xa;code: text&#xa;label: text&#xa;can_borrow: boolean" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_2">
-          <mxGeometry x="24" y="204" width="250" height="121" as="geometry"/>
+        <mxCell id="category" value="&lt;b&gt;ils.category&lt;/b&gt;&#xa;──────────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: text&#xa;label: text&#xa;letter: text&#xa;max_loans: integer&#xa;loan_days: integer&#xa;penalty_days_per_late_day: integer" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="304" width="262" height="155" as="geometry"/>
         </mxCell>
-        <mxCell id="person_position" value="&lt;b&gt;ils.person_position&lt;/b&gt;&#xa;───────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: integer&#xa;label: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_2">
-          <mxGeometry x="24" y="364" width="250" height="87" as="geometry"/>
+        <mxCell id="adherent_state" value="&lt;b&gt;ils.adherent_state&lt;/b&gt;&#xa;──────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: integer&#xa;code: text&#xa;label: text&#xa;can_borrow: boolean" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="34" y="144" width="250" height="121" as="geometry"/>
         </mxCell>
-        <mxCell id="person" value="&lt;b&gt;ils.person [school_uid=compteUtilisateur]&lt;/b&gt;&#xa;────────────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;school_uid: text&#xa;kind: text&#xa;last_name: text&#xa;first_name: text&#xa;email: text&#xa;&lt;i&gt;FK&lt;/i&gt; category_id: text&#xa;&lt;i&gt;FK&lt;/i&gt; position_id: integer&#xa;&lt;i&gt;FK&lt;/i&gt; state_id: integer&#xa;&lt;i&gt;FK&lt;/i&gt; merged_into_id: bigint&#xa;created_at: timestamptz&#xa;updated_at: timestamptz" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="814" y="414" width="339" height="257" as="geometry"/>
+        <mxCell id="adherent_position" value="&lt;b&gt;ils.adherent_position&lt;/b&gt;&#xa;─────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: integer&#xa;label: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_2">
+          <mxGeometry x="34" y="24" width="250" height="87" as="geometry"/>
         </mxCell>
-        <mxCell id="card" value="&lt;b&gt;ils.card&lt;/b&gt;&#xa;───────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;code: text&#xa;&lt;i&gt;FK&lt;/i&gt; person_id: bigint&#xa;valid_from: timestamptz&#xa;valid_to: timestamptz&#xa;end_reason: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="454" y="314" width="250" height="155" as="geometry"/>
+        <mxCell id="staff" value="&lt;b&gt;ils.staff [school_uid NOT NULL]&lt;/b&gt;&#xa;───────────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;school_uid: text&#xa;last_name: text&#xa;first_name: text&#xa;email: text&#xa;is_active: boolean&#xa;created_at: timestamptz&#xa;updated_at: timestamptz" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="414" y="334" width="269" height="189" as="geometry"/>
         </mxCell>
-        <mxCell id="app_role" value="&lt;b&gt;ils.app_role&lt;/b&gt;&#xa;──────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;code: text&#xa;label: text&#xa;description: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="864" y="174" width="250" height="121" as="geometry"/>
+        <mxCell id="adherent" value="&lt;b&gt;ils.adherent [adherent_no=card, school_uid NULL?]&lt;/b&gt;&#xa;────────────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;adherent_no: text&#xa;school_uid: text&#xa;legacy_code: text&#xa;kind: text&#xa;last_name: text&#xa;first_name: text&#xa;email: text&#xa;&lt;i&gt;FK&lt;/i&gt; category_id: text&#xa;&lt;i&gt;FK&lt;/i&gt; position_id: integer&#xa;&lt;i&gt;FK&lt;/i&gt; state_id: integer&#xa;&lt;i&gt;FK&lt;/i&gt; merged_into_id: bigint&#xa;created_at: timestamptz&#xa;updated_at: timestamptz" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="484" y="24" width="370" height="291" as="geometry"/>
         </mxCell>
-        <mxCell id="permission" value="&lt;b&gt;ils.permission&lt;/b&gt;&#xa;──────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;code: text&#xa;description: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="864" y="24" width="250" height="104" as="geometry"/>
+        <mxCell id="adherent_counter" value="&lt;b&gt;ils.adherent_counter&lt;/b&gt;&#xa;────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; letter: text&#xa;&lt;b&gt;PK&lt;/b&gt; year: integer&#xa;last_seq: integer" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="94" y="294" width="250" height="104" as="geometry"/>
         </mxCell>
-        <mxCell id="role_permission" value="&lt;b&gt;ils.role_permission&lt;/b&gt;&#xa;────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; role_id: bigint&#xa;&lt;b&gt;PK&lt;/b&gt; permission_id: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="454" y="24" width="250" height="87" as="geometry"/>
+        <mxCell id="app_role" value="&lt;b&gt;ils.app_role&lt;/b&gt;&#xa;──────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;code: text&#xa;label: text&#xa;description: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="424" y="174" width="250" height="121" as="geometry"/>
         </mxCell>
-        <mxCell id="person_role" value="&lt;b&gt;ils.person_role&lt;/b&gt;&#xa;───────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; person_id: bigint&#xa;&lt;b&gt;PK&lt;/b&gt; role_id: bigint&#xa;&lt;i&gt;FK&lt;/i&gt; granted_by: bigint&#xa;granted_at: timestamptz" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="454" y="154" width="250" height="121" as="geometry"/>
+        <mxCell id="permission" value="&lt;b&gt;ils.permission&lt;/b&gt;&#xa;──────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;code: text&#xa;description: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="424" y="24" width="250" height="104" as="geometry"/>
         </mxCell>
-        <mxCell id="refresh_token" value="&lt;b&gt;ils.refresh_token&lt;/b&gt;&#xa;───────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;&lt;i&gt;FK&lt;/i&gt; person_id: bigint&#xa;family_id: uuid&#xa;token_hash: bytea&#xa;created_at: timestamptz&#xa;expires_at: timestamptz&#xa;used_at: timestamptz&#xa;revoked_at: timestamptz&#xa;&lt;i&gt;FK&lt;/i&gt; replaced_by: bigint&#xa;created_ip: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="454" y="514" width="250" height="223" as="geometry"/>
+        <mxCell id="role_permission" value="&lt;b&gt;ils.role_permission&lt;/b&gt;&#xa;────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; role_id: bigint&#xa;&lt;b&gt;PK&lt;/b&gt; permission_id: bigint" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="24" width="250" height="87" as="geometry"/>
         </mxCell>
-        <mxCell id="audit_action" value="&lt;b&gt;ils.audit_action&lt;/b&gt;&#xa;─────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;code: text&#xa;label: text&#xa;legacy_op_id: bigint&#xa;creates_adherent: boolean" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_0">
-          <mxGeometry x="844" y="74" width="250" height="138" as="geometry"/>
+        <mxCell id="staff_role" value="&lt;b&gt;ils.staff_role&lt;/b&gt;&#xa;───────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; staff_id: bigint&#xa;&lt;b&gt;PK&lt;/b&gt; role_id: bigint&#xa;&lt;i&gt;FK&lt;/i&gt; granted_by: bigint&#xa;granted_at: timestamptz" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="154" width="250" height="121" as="geometry"/>
         </mxCell>
-        <mxCell id="audit_log" value="&lt;b&gt;ils.audit_log [PARTITION BY RANGE(at)]&lt;/b&gt;&#xa;────────────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;&lt;b&gt;PK&lt;/b&gt; at: timestamptz&#xa;&lt;i&gt;FK&lt;/i&gt; actor_person_id: bigint&#xa;&lt;i&gt;FK&lt;/i&gt; action_id: bigint&#xa;action: text&#xa;entity_type: text&#xa;entity_id: text&#xa;before: jsonb&#xa;after: jsonb&#xa;ip: text&#xa;request_id: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_0">
-          <mxGeometry x="404" y="24" width="318" height="240" as="geometry"/>
+        <mxCell id="staff_refresh_token" value="&lt;b&gt;ils.staff_refresh_token&lt;/b&gt;&#xa;───────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;&lt;i&gt;FK&lt;/i&gt; staff_id: bigint&#xa;family_id: uuid&#xa;token_hash: bytea&#xa;created_at: timestamptz&#xa;expires_at: timestamptz&#xa;used_at: timestamptz&#xa;revoked_at: timestamptz&#xa;&lt;i&gt;FK&lt;/i&gt; replaced_by: bigint&#xa;created_ip: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_3">
+          <mxGeometry x="24" y="314" width="250" height="223" as="geometry"/>
         </mxCell>
-        <mxCell id="audit_log_monthly" value="&lt;b&gt;ils.audit_log_YYYY_MM [Monthly Partitions]&lt;/b&gt;&#xa;──────────────────────────&#xa;Inherits (id, at) PK from ils.audit_log&#xa;Created via ils.ensure_audit_partition(at)&#xa;Trigger forbids UPDATE &amp; DELETE" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_0">
-          <mxGeometry x="24" y="84" width="290" height="115" as="geometry"/>
+        <mxCell id="adherent_refresh_token" value="&lt;b&gt;ils.adherent_refresh_token&lt;/b&gt;&#xa;──────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;&lt;i&gt;FK&lt;/i&gt; adherent_id: bigint&#xa;family_id: uuid&#xa;token_hash: bytea&#xa;created_at: timestamptz&#xa;expires_at: timestamptz&#xa;used_at: timestamptz&#xa;revoked_at: timestamptz&#xa;&lt;i&gt;FK&lt;/i&gt; replaced_by: bigint&#xa;created_ip: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="94" y="34" width="250" height="223" as="geometry"/>
         </mxCell>
-        <mxCell id="rule_identity_policy" value="&lt;b&gt;Identity &amp;amp; School Auth Rule&lt;/b&gt;&#xa;──────────────────────────&#xa;1. school_uid == compteUtilisateur (unified).&#xa;2. Staff (in person_role) MUST have school_uid&#xa;   (enforced by trg_person_role_requires_school_uid).&#xa;3. Adherents can loan &amp;amp; reserve via card.code&#xa;   with school_uid IS NULL.&#xa;4. For OPAC: adherent gets account at School Auth&#xa;   Desk, then Library Staff link school_uid." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="group_1">
-          <mxGeometry x="24" y="374" width="320" height="165" as="geometry"/>
+        <mxCell id="audit_action" value="&lt;b&gt;ils.audit_action&lt;/b&gt;&#xa;─────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;code: text&#xa;label: text&#xa;legacy_op_id: bigint&#xa;creates_adherent: boolean" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="894" y="74" width="250" height="138" as="geometry"/>
         </mxCell>
-        <mxCell id="e0" value="category_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="person" target="category">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1160" y="430"/><mxPoint x="1230" y="430"/></Array></mxGeometry>
+        <mxCell id="audit_log" value="&lt;b&gt;ils.audit_log [PARTITION BY RANGE(at)]&lt;/b&gt;&#xa;────────────────────────────────────&#xa;&lt;b&gt;PK&lt;/b&gt; id: bigint&#xa;&lt;b&gt;PK&lt;/b&gt; at: timestamptz&#xa;&lt;i&gt;FK&lt;/i&gt; actor_staff_id: bigint&#xa;&lt;i&gt;FK&lt;/i&gt; action_id: bigint&#xa;action: text&#xa;entity_type: text&#xa;entity_id: text&#xa;before: jsonb&#xa;after: jsonb&#xa;ip: text&#xa;request_id: text" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="464" y="24" width="318" height="240" as="geometry"/>
         </mxCell>
-        <mxCell id="e1" value="position_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="person" target="person_position">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1160" y="660"/><mxPoint x="1230" y="660"/></Array></mxGeometry>
+        <mxCell id="audit_log_monthly" value="&lt;b&gt;ils.audit_log_YYYY_MM [Monthly Partitions]&lt;/b&gt;&#xa;──────────────────────────&#xa;Inherits (id, at) PK from ils.audit_log&#xa;Created via ils.ensure_audit_partition(at)&#xa;Trigger forbids UPDATE &amp;amp; DELETE" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="84" width="295" height="115" as="geometry"/>
         </mxCell>
-        <mxCell id="e2" value="state_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="person" target="person_state">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1160" y="550"/><mxPoint x="1230" y="550"/></Array></mxGeometry>
+        <mxCell id="rule_identity_policy" value="&lt;b&gt;Separated Staff / Adherent &amp;amp; School Auth Rules&lt;/b&gt;&#xa;──────────────────────────&#xa;1. Separated tables: ils.staff vs ils.adherent (no ils.person).&#xa;2. No card table: adherent.adherent_no IS the card number.&#xa;3. New IDs: &amp;lt;LETTER&amp;gt;-&amp;lt;YEAR&amp;gt;-&amp;lt;4-DIGIT&amp;gt; (E-2026-0001)&#xa;   via ils.adherent_counter (never reused).&#xa;4. school_uid == compteUtilisateur (unified).&#xa;5. ils.staff.school_uid is NOT NULL (must exist in auth server).&#xa;6. ils.adherent.school_uid is NULLABLE (desk loans/holds OK;&#xa;   for OPAC: School Auth Desk -&amp;gt; Library Staff link).&#xa;7. Staff who borrow also have an ils.adherent row (same school_uid)." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Helvetica;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="434" width="385" height="210" as="geometry"/>
         </mxCell>
-        <mxCell id="e3" value="person_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="card" target="person">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="710" y="450"/><mxPoint x="810" y="450"/></Array></mxGeometry>
+        <mxCell id="e0" value="category_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="adherent" target="category">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="860" y="1200"/><mxPoint x="930" y="1200"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e4" value="role_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="role_permission" target="app_role">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="720" y="90"/><mxPoint x="730" y="90"/><mxPoint x="730" y="90"/><mxPoint x="730" y="90"/><mxPoint x="730" y="200"/><mxPoint x="730" y="200"/><mxPoint x="730" y="200"/><mxPoint x="860" y="200"/></Array></mxGeometry>
+        <mxCell id="e1" value="position_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="adherent" target="adherent_position">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="860" y="950"/><mxPoint x="940" y="950"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e5" value="permission_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="role_permission" target="permission">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="710" y="60"/><mxPoint x="860" y="60"/></Array></mxGeometry>
+        <mxCell id="e2" value="state_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="adherent" target="adherent_state">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="860" y="1080"/><mxPoint x="940" y="1080"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e6" value="person_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="person_role" target="person">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="780" y="240"/><mxPoint x="850" y="240"/><mxPoint x="850" y="240"/><mxPoint x="850" y="240"/><mxPoint x="850" y="410"/></Array></mxGeometry>
+        <mxCell id="e3" value="role_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="role_permission" target="app_role">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="820" y="90"/><mxPoint x="830" y="90"/><mxPoint x="830" y="90"/><mxPoint x="830" y="90"/><mxPoint x="830" y="200"/><mxPoint x="830" y="200"/><mxPoint x="830" y="200"/><mxPoint x="940" y="200"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e7" value="role_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="person_role" target="app_role">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="710" y="220"/><mxPoint x="860" y="220"/></Array></mxGeometry>
+        <mxCell id="e4" value="permission_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="role_permission" target="permission">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="60"/><mxPoint x="940" y="60"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e8" value="granted_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="person_role" target="person">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="780" y="240"/><mxPoint x="850" y="240"/><mxPoint x="850" y="240"/><mxPoint x="850" y="240"/><mxPoint x="850" y="410"/></Array></mxGeometry>
+        <mxCell id="e5" value="staff_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="staff_role" target="staff">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="870" y="240"/><mxPoint x="950" y="240"/><mxPoint x="950" y="240"/><mxPoint x="950" y="240"/><mxPoint x="950" y="330"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e9" value="person_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="refresh_token" target="person">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="710" y="600"/><mxPoint x="810" y="600"/></Array></mxGeometry>
+        <mxCell id="e6" value="role_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="staff_role" target="app_role">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="220"/><mxPoint x="940" y="220"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e10" value="actor_person_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="audit_log" target="person">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="860"/><mxPoint x="840" y="860"/><mxPoint x="840" y="860"/><mxPoint x="840" y="860"/><mxPoint x="840" y="690"/></Array></mxGeometry>
+        <mxCell id="e7" value="granted_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="staff_role" target="staff">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="870" y="240"/><mxPoint x="950" y="240"/><mxPoint x="950" y="240"/><mxPoint x="950" y="240"/><mxPoint x="950" y="330"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="staff_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="staff_refresh_token" target="staff">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="800" y="400"/><mxPoint x="930" y="400"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="adherent_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="adherent_refresh_token" target="adherent">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="350" y="1040"/><mxPoint x="480" y="1040"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="actor_staff_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="audit_log" target="staff">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="810" y="530"/><mxPoint x="810" y="460"/><mxPoint x="810" y="460"/><mxPoint x="810" y="460"/><mxPoint x="930" y="460"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="e11" value="action_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4d627a;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="audit_log" target="audit_action">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="750" y="960"/><mxPoint x="860" y="960"/></Array></mxGeometry>
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="840" y="720"/><mxPoint x="940" y="720"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="e12" value="PARTITION OF RANGE (at)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#d6b656;endArrow=block;endFill=0;" edge="1" parent="1" source="audit_log_monthly" target="audit_log">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="340" y="960"/><mxPoint x="420" y="960"/></Array></mxGeometry>
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="370" y="720"/><mxPoint x="510" y="720"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e13" value="governs school_uid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#b85450;endArrow=open;" edge="1" parent="1" source="rule_identity_policy" target="person">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="350" y="500"/><mxPoint x="810" y="500"/></Array></mxGeometry>
+        <mxCell id="e13" value="trg_adherent_assign_adherent_no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#82b366;endArrow=block;endFill=1;" edge="1" parent="1" source="adherent_counter" target="adherent">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="350" y="1200"/><mxPoint x="480" y="1200"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="e14" value="trigger requires school_uid NOT NULL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#b85450;endArrow=open;" edge="1" parent="1" source="rule_identity_policy" target="person_role">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="190" y="310"/><mxPoint x="190" y="220"/><mxPoint x="190" y="220"/><mxPoint x="190" y="220"/><mxPoint x="450" y="220"/></Array></mxGeometry>
+        <mxCell id="e14" value="letter (^[A-Z]$)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#82b366;endArrow=open;" edge="1" parent="1" source="adherent_counter" target="category">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="350" y="1250"/><mxPoint x="930" y="1250"/></Array></mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
